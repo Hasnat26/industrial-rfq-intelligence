@@ -93,6 +93,7 @@ def test_saas_compose_separates_local_smoke_from_production() -> None:
     assert "sqlite:////app/data/industrial_rfq.db" in local
     assert "INDUSTRIAL_RFQ_ENV: production" in production
     assert "INDUSTRIAL_RFQ_DATABASE_URL: ${INDUSTRIAL_RFQ_DATABASE_URL:?" in production
+    assert "INDUSTRIAL_RFQ_AUTO_CREATE_TABLES: 0" in production
     assert "INDUSTRIAL_RFQ_BILLING_WEBHOOK_SECRET: ${INDUSTRIAL_RFQ_BILLING_WEBHOOK_SECRET:?" in production
     assert "INDUSTRIAL_RFQ_INTERNAL_RECONCILIATION_SECRET: ${INDUSTRIAL_RFQ_INTERNAL_RECONCILIATION_SECRET:?" in production
     assert "sqlite:" not in production
