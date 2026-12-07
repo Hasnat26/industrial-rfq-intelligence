@@ -80,13 +80,20 @@ P6 is the post-code-freeze track. The objective is to turn the current CI-green 
 
 ### P6.2 - Deployment validation
 
-- provision managed PostgreSQL;
-- apply Alembic migrations to head;
-- build the SaaS image;
-- verify /health and database-backed /ready;
-- execute a minimal authenticated tenant/package/offer/report smoke flow;
-- verify production fail-closed configuration;
-- capture reproducible deployment evidence.
+- Ephemeral PostgreSQL migration and application smoke validation is implemented in the existing disposable PostgreSQL CI job.
+- Repository CI migration, startup, health, readiness, tenant/package/offer/report and cross-tenant-negative coverage is free-only and reproducible.
+- Managed PostgreSQL provisioning and live migration remain NOT VERIFIED.
+- Render deployment and persistent database migration remain NOT VERIFIED.
+- Hosted authenticated tenant-isolation testing remains NOT VERIFIED until the existing Render database URL is independently confirmed to reference a dedicated Industrial RFQ database.
+
+Status labels:
+
+- Repository CI validation: PASS only from exact-head GitHub Actions evidence.
+- Ephemeral PostgreSQL validation: PASS only from the disposable PostgreSQL CI job.
+- Local application smoke: PASS when run against an explicitly loopback-only local service.
+- Render deployment: NOT VERIFIED.
+- Persistent database migration: NOT VERIFIED.
+- Hosted authenticated tenant isolation: NOT VERIFIED.
 
 ### P6.3 - Operational controls
 

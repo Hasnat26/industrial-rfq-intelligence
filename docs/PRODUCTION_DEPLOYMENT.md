@@ -53,6 +53,8 @@ This should report exactly one source head. Alembic `current`, `upgrade head`, a
 
 Only after owner approval and a verified backup may migration commands be run against the live deployment. On the live database, the expected state is a single current head corresponding to the checked-in migration chain.
 
+GitHub Actions also runs the migration and application smoke against a disposable PostgreSQL 16 service container. That evidence validates clean migration, production-like startup, `/health`, database-backed `/ready`, synthetic authentication, organization/project/package/offer creation, evidence/report retrieval and cross-tenant read denial. The service container and all synthetic rows are destroyed with the runner. It does not validate a Render deployment or persistent hosted database.
+
 ## 4. Build and start
 
 Build the dedicated SaaS image:
