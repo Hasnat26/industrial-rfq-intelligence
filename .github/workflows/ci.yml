@@ -142,4 +142,5 @@ jobs:
           current_revision=$(printf '%s\n' "$current_output" | sed '/^[[:space:]]*$/d' | awk 'NR==1 {print $1}')
           test "$current_revision" = "$head_revision"
           alembic check
-          python -c "from freellmpool.api.db import Base, engine; Base.metadata.drop_all(bind=engine)"
+          # The PostgreSQL service container and all synthetic rows are destroyed
+          # with the runner at the end of this job.
