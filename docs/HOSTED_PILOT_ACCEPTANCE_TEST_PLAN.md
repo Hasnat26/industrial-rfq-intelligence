@@ -4,6 +4,15 @@
 **Scope:** Controlled, synthetic-data acceptance of the currently deployed Industrial RFQ Intelligence API.  
 **Decision boundary:** This plan does not authorize production writes, account creation, uploads, cleanup, deployment, or database access.
 
+## P6.2 validation status
+
+- Repository CI validation: PASS only for exact-head GitHub Actions evidence.
+- Ephemeral PostgreSQL validation: PASS only for the disposable PostgreSQL CI job.
+- Local application smoke: PASS for loopback-only synthetic smoke.
+- Render deployment: NOT VERIFIED.
+- Persistent database migration: NOT VERIFIED.
+- Hosted authenticated tenant-isolation test: NOT VERIFIED.
+
 ## 1. Preconditions — all required before any stateful hosted test
 
 The owner must provide or confirm:

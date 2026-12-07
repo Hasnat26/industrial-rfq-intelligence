@@ -126,14 +126,20 @@ jobs:
           pip install -e ".[dev]"
       - name: Upgrade clean PostgreSQL database
         env:
+          INDUSTRIAL_RFQ_ENV: production
           INDUSTRIAL_RFQ_DATABASE_URL: postgresql+psycopg://industrial_rfq_test:industrial_rfq_test@localhost:5432/industrial_rfq_test
+          INDUSTRIAL_RFQ_AUTO_CREATE_TABLES: "0"
+          INDUSTRIAL_RFQ_BILLING_WEBHOOK_SECRET: ci-only-billing-webhook-secret-32-characters
+          INDUSTRIAL_RFQ_INTERNAL_RECONCILIATION_SECRET: ci-only-internal-reconcile-secret-32-characters
         run: |
           heads_output=$(alembic heads)
           head_count=$(printf '%s\n' "$heads_output" | sed '/^[[:space:]]*$/d' | wc -l)
           test "$head_count" -eq 1
           head_revision=$(printf '%s\n' "$heads_output" | sed '/^[[:space:]]*$/d' | head -n 1 | awk '{print $1}')
           alembic upgrade head
+          pytest tests/test_migrations.py::test_postgresql_application_smoke
           current_output=$(alembic current)
           current_revision=$(printf '%s\n' "$current_output" | sed '/^[[:space:]]*$/d' | awk 'NR==1 {print $1}')
           test "$current_revision" = "$head_revision"
           alembic check
+          python -c "from freellmpool.api.db import Base, engine; Base.metadata.drop_all(bind=engine)"

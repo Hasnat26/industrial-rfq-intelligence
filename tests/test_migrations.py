@@ -181,6 +181,74 @@ def test_application_starts_against_migrated_database(tmp_path: Path) -> None:
     _run(["-c", smoke], database)
 
 
+def test_postgresql_application_smoke() -> None:
+    database_url = os.getenv("INDUSTRIAL_RFQ_DATABASE_URL", "")
+    if not database_url.startswith("postgresql"):
+        pytest.skip("requires the disposable PostgreSQL CI service")
+
+    smoke = (
+        "from fastapi.testclient import TestClient\n"
+        "from freellmpool.api.app import app\n"
+        "client = TestClient(app)\n"
+        "health = client.get('/health')\n"
+        "assert health.status_code == 200, health.text\n"
+        "assert health.json()['status'] == 'ok'\n"
+        "ready = client.get('/ready')\n"
+        "assert ready.status_code == 200, ready.text\n"
+        "assert ready.json() == {'status': 'ready', 'database': 'ok'}\n"
+        "registered_a = client.post('/auth/register', json={'email': 'p6-tenant-a@example.invalid', 'password': 'p6-synthetic-password'})\n"
+        "assert registered_a.status_code == 201, registered_a.text\n"
+        "login_a = client.post('/auth/login', json={'email': 'p6-tenant-a@example.invalid', 'password': 'p6-synthetic-password'})\n"
+        "assert login_a.status_code == 200, login_a.text\n"
+        "headers_a = {'Authorization': 'Bearer ' + login_a.json()['access_token']}\n"
+        "registered_b = client.post('/auth/register', json={'email': 'p6-tenant-b@example.invalid', 'password': 'p6-synthetic-password'})\n"
+        "assert registered_b.status_code == 201, registered_b.text\n"
+        "login_b = client.post('/auth/login', json={'email': 'p6-tenant-b@example.invalid', 'password': 'p6-synthetic-password'})\n"
+        "assert login_b.status_code == 200, login_b.text\n"
+        "headers_b = {'Authorization': 'Bearer ' + login_b.json()['access_token']}\n"
+        "organization = client.post('/organizations', json={'name': 'P6 Ephemeral Tenant A'}, headers=headers_a)\n"
+        "assert organization.status_code == 201, organization.text\n"
+        "project = client.post('/projects', json={'organization_id': organization.json()['id'], 'name': 'P6 Ephemeral Motor Project'}, headers=headers_a)\n"
+        "assert project.status_code == 201, project.text\n"
+        "package = client.post('/packages', json={'project_id': project.json()['id'], 'name': 'P6 Ephemeral Motor Package', 'category': 'MOTOR', 'mode': 'PROJECT_EPC', 'requirements': [{'tag': 'R-01', 'parameter': 'Rated voltage', 'required_value': '415 V'}]}, headers=headers_a)\n"
+        "assert package.status_code == 201, package.text\n"
+        "package_id = package.json()['id']\n"
+        "offer = client.post(f'/packages/{package_id}/offers', json={'vendor_name': 'P6 Synthetic Vendor', 'technical_revision': 'R1', 'price': '1000', 'currency': 'USD', 'lead_time': '10 weeks', 'warranty': '24 months'}, headers=headers_a)\n"
+        "assert offer.status_code == 201, offer.text\n"
+        "claim = client.post(f'/offers/{offer.json()['id']}/claims', json={'parameter': 'Rated voltage', 'value': '415 V', 'evidence': 'P6 synthetic quotation page 1', 'claim_status': 'VERIFIED'}, headers=headers_a)\n"
+        "assert claim.status_code == 201, claim.text\n"
+        "evidence = client.get(f'/packages/{package_id}/evidence', headers=headers_a)\n"
+        "assert evidence.status_code == 200, evidence.text\n"
+        "report = client.get(f'/packages/{package_id}/report/markdown', headers=headers_a)\n"
+        "assert report.status_code == 200, report.text\n"
+        "assert report.text.strip()\n"
+        "foreign_rfq = client.get(f'/packages/{package_id}/rfq', headers=headers_b)\n"
+        "assert foreign_rfq.status_code == 404, foreign_rfq.text\n"
+        "foreign_offers = client.get(f'/packages/{package_id}/offers', headers=headers_b)\n"
+        "assert foreign_offers.status_code == 404, foreign_offers.text\n"
+    )
+
+    env = {
+        **os.environ,
+        "INDUSTRIAL_RFQ_ENV": "production",
+        "INDUSTRIAL_RFQ_DATABASE_URL": database_url,
+        "INDUSTRIAL_RFQ_AUTO_CREATE_TABLES": "0",
+        "INDUSTRIAL_RFQ_BILLING_WEBHOOK_SECRET": "p6-ci-billing-webhook-secret-32-chars",
+        "INDUSTRIAL_RFQ_INTERNAL_RECONCILIATION_SECRET": "p6-ci-internal-reconcile-secret-32",
+    }
+    result = subprocess.run(
+        [sys.executable, "-c", smoke],
+        cwd=REPO_ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, (
+        f"PostgreSQL application smoke failed:\n"
+        f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+    )
+
+
 def test_production_configuration_fails_closed(monkeypatch) -> None:
     from freellmpool.api.app import _validate_production_configuration
 

@@ -64,6 +64,15 @@ def test_ci_validates_active_product_surfaces() -> None:
         assert required in workflow
 
 
+def test_postgres_job_runs_ephemeral_application_smoke() -> None:
+    workflow = _workflow()
+
+    assert "pytest tests/test_migrations.py::test_postgresql_application_smoke" in workflow
+    assert "alembic upgrade head" in workflow
+    assert "alembic current" in workflow
+    assert "alembic check" in workflow
+
+
 def test_ci_has_no_legacy_coverage_gate_contract() -> None:
     workflow = _workflow()
 
