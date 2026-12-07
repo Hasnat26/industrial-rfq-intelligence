@@ -181,52 +181,145 @@ def test_application_starts_against_migrated_database(tmp_path: Path) -> None:
     _run(["-c", smoke], database)
 
 
+def test_postgresql_smoke_executes_fastapi_lifespan() -> None:
+    source = (REPO_ROOT / "tests" / "test_migrations.py").read_text(encoding="utf-8")
+
+    assert '"with TestClient(app) as client:\\n"' in source
+    assert '"client = TestClient(app)\\n"' not in source
+
+
 def test_postgresql_application_smoke() -> None:
     database_url = os.getenv("INDUSTRIAL_RFQ_DATABASE_URL", "")
     if not database_url.startswith("postgresql"):
         pytest.skip("requires the disposable PostgreSQL CI service")
 
-    smoke = (
-        "from fastapi.testclient import TestClient\n"
-        "from freellmpool.api.app import app\n"
-        "client = TestClient(app)\n"
-        "health = client.get('/health')\n"
-        "assert health.status_code == 200, health.text\n"
-        "assert health.json()['status'] == 'ok'\n"
-        "ready = client.get('/ready')\n"
-        "assert ready.status_code == 200, ready.text\n"
-        "assert ready.json() == {'status': 'ready', 'database': 'ok'}\n"
-        "registered_a = client.post('/auth/register', json={'email': 'p6-tenant-a@example.invalid', 'password': 'p6-synthetic-password'})\n"
-        "assert registered_a.status_code == 201, registered_a.text\n"
-        "login_a = client.post('/auth/login', json={'email': 'p6-tenant-a@example.invalid', 'password': 'p6-synthetic-password'})\n"
-        "assert login_a.status_code == 200, login_a.text\n"
-        "headers_a = {'Authorization': 'Bearer ' + login_a.json()['access_token']}\n"
-        "registered_b = client.post('/auth/register', json={'email': 'p6-tenant-b@example.invalid', 'password': 'p6-synthetic-password'})\n"
-        "assert registered_b.status_code == 201, registered_b.text\n"
-        "login_b = client.post('/auth/login', json={'email': 'p6-tenant-b@example.invalid', 'password': 'p6-synthetic-password'})\n"
-        "assert login_b.status_code == 200, login_b.text\n"
-        "headers_b = {'Authorization': 'Bearer ' + login_b.json()['access_token']}\n"
-        "organization = client.post('/organizations', json={'name': 'P6 Ephemeral Tenant A'}, headers=headers_a)\n"
-        "assert organization.status_code == 201, organization.text\n"
-        "project = client.post('/projects', json={'organization_id': organization.json()['id'], 'name': 'P6 Ephemeral Motor Project'}, headers=headers_a)\n"
-        "assert project.status_code == 201, project.text\n"
-        "package = client.post('/packages', json={'project_id': project.json()['id'], 'name': 'P6 Ephemeral Motor Package', 'category': 'MOTOR', 'mode': 'PROJECT_EPC', 'requirements': [{'tag': 'R-01', 'parameter': 'Rated voltage', 'required_value': '415 V'}]}, headers=headers_a)\n"
-        "assert package.status_code == 201, package.text\n"
-        "package_id = package.json()['id']\n"
-        "offer = client.post(f'/packages/{package_id}/offers', json={'vendor_name': 'P6 Synthetic Vendor', 'technical_revision': 'R1', 'price': '1000', 'currency': 'USD', 'lead_time': '10 weeks', 'warranty': '24 months'}, headers=headers_a)\n"
-        "assert offer.status_code == 201, offer.text\n"
-        "claim = client.post(f'/offers/{offer.json()['id']}/claims', json={'parameter': 'Rated voltage', 'value': '415 V', 'evidence': 'P6 synthetic quotation page 1', 'claim_status': 'VERIFIED'}, headers=headers_a)\n"
-        "assert claim.status_code == 201, claim.text\n"
-        "evidence = client.get(f'/packages/{package_id}/evidence', headers=headers_a)\n"
-        "assert evidence.status_code == 200, evidence.text\n"
-        "report = client.get(f'/packages/{package_id}/report/markdown', headers=headers_a)\n"
-        "assert report.status_code == 200, report.text\n"
-        "assert report.text.strip()\n"
-        "foreign_rfq = client.get(f'/packages/{package_id}/rfq', headers=headers_b)\n"
-        "assert foreign_rfq.status_code == 404, foreign_rfq.text\n"
-        "foreign_offers = client.get(f'/packages/{package_id}/offers', headers=headers_b)\n"
-        "assert foreign_offers.status_code == 404, foreign_offers.text\n"
+    smoke = """
+from fastapi.testclient import TestClient
+from freellmpool.api.app import app
+
+with TestClient(app) as client:
+    health = client.get("/health")
+    assert health.status_code == 200, health.text
+    assert health.json()["status"] == "ok"
+
+    ready = client.get("/ready")
+    assert ready.status_code == 200, ready.text
+    assert ready.json() == {"status": "ready", "database": "ok"}
+
+    registered_a = client.post(
+        "/auth/register",
+        json={"email": "p6-tenant-a@example.invalid", "password": "p6-synthetic-password"},
     )
+    assert registered_a.status_code == 201, registered_a.text
+
+    login_a = client.post(
+        "/auth/login",
+        json={"email": "p6-tenant-a@example.invalid", "password": "p6-synthetic-password"},
+    )
+    assert login_a.status_code == 200, login_a.text
+    headers_a = {"Authorization": "Bearer " + login_a.json()["access_token"]}
+
+    registered_b = client.post(
+        "/auth/register",
+        json={"email": "p6-tenant-b@example.invalid", "password": "p6-synthetic-password"},
+    )
+    assert registered_b.status_code == 201, registered_b.text
+
+    login_b = client.post(
+        "/auth/login",
+        json={"email": "p6-tenant-b@example.invalid", "password": "p6-synthetic-password"},
+    )
+    assert login_b.status_code == 200, login_b.text
+    headers_b = {"Authorization": "Bearer " + login_b.json()["access_token"]}
+
+    organization = client.post(
+        "/organizations",
+        json={"name": "P6 Ephemeral Tenant A"},
+        headers=headers_a,
+    )
+    assert organization.status_code == 201, organization.text
+
+    project = client.post(
+        "/projects",
+        json={
+            "organization_id": organization.json()["id"],
+            "name": "P6 Ephemeral Motor Project",
+        },
+        headers=headers_a,
+    )
+    assert project.status_code == 201, project.text
+
+    package = client.post(
+        "/packages",
+        json={
+            "project_id": project.json()["id"],
+            "name": "P6 Ephemeral Motor Package",
+            "category": "MOTOR",
+            "mode": "PROJECT_EPC",
+            "requirements": [
+                {
+                    "tag": "R-01",
+                    "parameter": "Rated voltage",
+                    "required_value": "415 V",
+                }
+            ],
+        },
+        headers=headers_a,
+    )
+    assert package.status_code == 201, package.text
+    package_id = package.json()["id"]
+
+    offer = client.post(
+        f"/packages/{package_id}/offers",
+        json={
+            "vendor_name": "P6 Synthetic Vendor",
+            "technical_revision": "R1",
+            "price": "1000",
+            "currency": "USD",
+            "lead_time": "10 weeks",
+            "warranty": "24 months",
+        },
+        headers=headers_a,
+    )
+    assert offer.status_code == 201, offer.text
+
+    claim = client.post(
+        f"/offers/{offer.json()['id']}/claims",
+        json={
+            "parameter": "Rated voltage",
+            "value": "415 V",
+            "evidence": "P6 synthetic quotation page 1",
+            "claim_status": "VERIFIED",
+        },
+        headers=headers_a,
+    )
+    assert claim.status_code == 201, claim.text
+
+    evidence = client.get(
+        f"/packages/{package_id}/evidence",
+        headers=headers_a,
+    )
+    assert evidence.status_code == 200, evidence.text
+
+    report = client.get(
+        f"/packages/{package_id}/report/markdown",
+        headers=headers_a,
+    )
+    assert report.status_code == 200, report.text
+    assert report.text.strip()
+
+    foreign_rfq = client.get(
+        f"/packages/{package_id}/rfq",
+        headers=headers_b,
+    )
+    assert foreign_rfq.status_code == 404, foreign_rfq.text
+
+    foreign_offers = client.get(
+        f"/packages/{package_id}/offers",
+        headers=headers_b,
+    )
+    assert foreign_offers.status_code == 404, foreign_offers.text
+"""
 
     env = {
         **os.environ,
