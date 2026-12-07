@@ -86,6 +86,16 @@ Expected readiness response:
 
 In the real deployment, expose the service through the TLS/HTTPS ingress and monitor the externally reachable readiness path through the platform's health-check mechanism.
 
+For a local or staging container started with `docker-compose.saas.yml`, the repository provides a synthetic, loopback-only HTTP smoke harness:
+
+~~~
+python scripts/deployment_smoke.py --evidence-out evidence/p6-2-smoke.json
+~~~
+
+The harness refuses non-loopback targets. It verifies `/health`, `/ready`, registration/login, organization/project/package creation, vendor offer and claim creation, evidence and Markdown report retrieval, and cross-tenant read denial between two synthetic accounts. It records no bearer tokens or passwords in its JSON evidence.
+
+Do not point this local-only harness at a hosted or customer environment. Hosted P6.2 execution requires owner-approved test accounts, an explicitly approved target URL, and the separate acceptance procedure in `docs/HOSTED_PILOT_ACCEPTANCE_TEST_PLAN.md`.
+
 ## 6. Minimum authenticated smoke flow
 
 After readiness is green, perform a small end-to-end smoke test:
