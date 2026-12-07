@@ -128,6 +128,12 @@ jobs:
         env:
           INDUSTRIAL_RFQ_DATABASE_URL: postgresql+psycopg://industrial_rfq_test:industrial_rfq_test@localhost:5432/industrial_rfq_test
         run: |
+          heads_output=$(alembic heads)
+          head_count=$(printf '%s\n' "$heads_output" | sed '/^[[:space:]]*$/d' | wc -l)
+          test "$head_count" -eq 1
+          head_revision=$(printf '%s\n' "$heads_output" | sed '/^[[:space:]]*$/d' | head -n 1 | awk '{print $1}')
           alembic upgrade head
-          alembic current
+          current_output=$(alembic current)
+          current_revision=$(printf '%s\n' "$current_output" | sed '/^[[:space:]]*$/d' | awk 'NR==1 {print $1}')
+          test "$current_revision" = "$head_revision"
           alembic check

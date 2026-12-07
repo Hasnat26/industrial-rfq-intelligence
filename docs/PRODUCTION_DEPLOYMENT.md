@@ -43,14 +43,15 @@ alembic upgrade head
 
 The migration chain is the authoritative production schema mechanism. Do not use application table auto-creation as a production migration strategy.
 
-Before applying migrations to an important environment:
+Before applying migrations to an important environment, inspect the source graph without a database:
 
 ~~~
-alembic current
 alembic heads
 ~~~
 
-The expected state is a single current head corresponding to the checked-in migration chain.
+This should report exactly one source head. Alembic `current`, `upgrade head`, and `check` require a database connection. Validate upgrades and model consistency first against an isolated disposable PostgreSQL database, not a Render or production database.
+
+Only after owner approval and a verified backup may migration commands be run against the live deployment. On the live database, the expected state is a single current head corresponding to the checked-in migration chain.
 
 ## 4. Build and start
 

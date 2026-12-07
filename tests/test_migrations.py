@@ -13,6 +13,8 @@ import sys
 from pathlib import Path
 
 import pytest
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_TABLES = {
@@ -71,6 +73,15 @@ def _tables(db_path: Path) -> set[str]:
     finally:
         connection.close()
     return {name for (name,) in rows}
+
+
+def test_migration_graph_has_exactly_one_head() -> None:
+    config = Config(str(REPO_ROOT / "alembic.ini"))
+    script = ScriptDirectory.from_config(config)
+
+    heads = script.get_heads()
+
+    assert len(heads) == 1, f"multiple or missing migration heads: {heads}"
 
 
 def test_metadata_drop_all_resolves_the_package_revision_fk_cycle() -> None:
