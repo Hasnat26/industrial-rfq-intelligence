@@ -3,6 +3,8 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path
 
+import pytest
+
 from freellmpool import __version__
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,3 +96,57 @@ def test_saas_compose_separates_local_smoke_from_production() -> None:
     assert "INDUSTRIAL_RFQ_BILLING_WEBHOOK_SECRET: ${INDUSTRIAL_RFQ_BILLING_WEBHOOK_SECRET:?" in production
     assert "INDUSTRIAL_RFQ_INTERNAL_RECONCILIATION_SECRET: ${INDUSTRIAL_RFQ_INTERNAL_RECONCILIATION_SECRET:?" in production
     assert "sqlite:" not in production
+
+
+def test_production_configuration_rejects_missing_billing_webhook_secret(
+    monkeypatch,
+) -> None:
+    from freellmpool.api.app import _validate_production_configuration
+
+    monkeypatch.setenv("INDUSTRIAL_RFQ_ENV", "production")
+    monkeypatch.setenv(
+        "INDUSTRIAL_RFQ_DATABASE_URL",
+        "postgresql://user:pass@localhost/production",
+    )
+    monkeypatch.setenv("INDUSTRIAL_RFQ_AUTO_CREATE_TABLES", "0")
+    monkeypatch.delenv(
+        "INDUSTRIAL_RFQ_BILLING_WEBHOOK_SECRET",
+        raising=False,
+    )
+    monkeypatch.setenv(
+        "INDUSTRIAL_RFQ_INTERNAL_RECONCILIATION_SECRET",
+        "internal-reconciliation-secret-32-chars",
+    )
+
+    with pytest.raises(
+        RuntimeError,
+        match="INDUSTRIAL_RFQ_BILLING_WEBHOOK_SECRET",
+    ):
+        _validate_production_configuration()
+
+
+def test_production_configuration_rejects_missing_internal_reconciliation_secret(
+    monkeypatch,
+) -> None:
+    from freellmpool.api.app import _validate_production_configuration
+
+    monkeypatch.setenv("INDUSTRIAL_RFQ_ENV", "production")
+    monkeypatch.setenv(
+        "INDUSTRIAL_RFQ_DATABASE_URL",
+        "postgresql://user:pass@localhost/production",
+    )
+    monkeypatch.setenv("INDUSTRIAL_RFQ_AUTO_CREATE_TABLES", "0")
+    monkeypatch.setenv(
+        "INDUSTRIAL_RFQ_BILLING_WEBHOOK_SECRET",
+        "billing-webhook-secret-32-characters",
+    )
+    monkeypatch.delenv(
+        "INDUSTRIAL_RFQ_INTERNAL_RECONCILIATION_SECRET",
+        raising=False,
+    )
+
+    with pytest.raises(
+        RuntimeError,
+        match="INDUSTRIAL_RFQ_INTERNAL_RECONCILIATION_SECRET",
+    ):
+        _validate_production_configuration()
