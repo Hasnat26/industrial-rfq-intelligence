@@ -18,8 +18,25 @@ class SmokeError(RuntimeError):
 
 
 def is_loopback_url(base_url: str) -> bool:
-    hostname = urlparse(base_url).hostname
+    parsed = urlparse(base_url)
+    if parsed.username is not None or parsed.password is not None:
+        return False
+    if parsed.scheme not in {"http", "https"}:
+        return False
+    hostname = parsed.hostname
     return hostname in {"127.0.0.1", "localhost", "::1"}
+
+
+def _safe_target_url(base_url: str) -> str:
+    parsed = urlparse(base_url)
+    hostname = parsed.hostname
+    if hostname is None:
+        return "loopback"
+    if ":" in hostname and not hostname.startswith("["):
+        hostname = f"[{hostname}]"
+    if parsed.port is not None:
+        return f"{parsed.scheme}://{hostname}:{parsed.port}"
+    return f"{parsed.scheme}://{hostname}"
 
 
 def _expect(
@@ -72,10 +89,13 @@ def run_local_saas_smoke(
     transport: httpx.BaseTransport | None = None,
     timeout: float = 10.0,
 ) -> dict[str, Any]:
+    parsed = urlparse(base_url)
+    if parsed.username is not None or parsed.password is not None:
+        raise SmokeError("deployment smoke URL must not contain credentials")
     if not is_loopback_url(base_url):
         raise SmokeError("deployment smoke is loopback-only; remote URLs are prohibited")
 
-    base_url = base_url.rstrip("/")
+    base_url = _safe_target_url(base_url)
     run_id = uuid.uuid4().hex[:10]
     evidence: dict[str, Any] = {
         "status": "FAIL",

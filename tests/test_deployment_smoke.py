@@ -22,8 +22,45 @@ def test_run_local_saas_smoke_refuses_remote_urls() -> None:
         run_local_saas_smoke("https://example.com")
 
 
-def test_run_local_saas_smoke_passes_local_mock_workflow() -> None:
+@pytest.mark.parametrize(
+    "credential_url",
+    [
+        "http://user:password@127.0.0.1:8000",
+        "http://token@localhost:8000",
+    ],
+)
+def test_run_local_saas_smoke_rejects_credential_urls(
+    credential_url: str,
+) -> None:
+    with pytest.raises(SmokeError) as exc_info:
+        run_local_saas_smoke(credential_url)
+
+    message = str(exc_info.value)
+    assert "credential" in message.lower()
+    assert "user" not in message.lower()
+    assert "password" not in message.lower()
+    assert credential_url not in message
+
+
+def test_smoke_evidence_omits_url_path_and_query() -> None:
+    transport, _tenant_tokens = _mock_smoke_transport(
+        tenant_isolation_enforced=True
+    )
+    result = run_local_saas_smoke(
+        "http://127.0.0.1:8000/private/path?token=sensitive",
+        transport=transport,
+    )
+
+    assert result["target"] == "http://127.0.0.1:8000"
+    assert "sensitive" not in repr(result)
+
+
+def _mock_smoke_transport(
+    *,
+    tenant_isolation_enforced: bool = True,
+) -> tuple[httpx.MockTransport, dict[str, str]]:
     state: dict[str, object] = {}
+    tenant_tokens: dict[str, str] = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
         method = request.method
@@ -41,10 +78,13 @@ def test_run_local_saas_smoke_passes_local_mock_workflow() -> None:
         if method == "POST" and path == "/auth/login":
             payload = __import__("json").loads(request.content)
             email = payload["email"]
+            tenant = "a" if "-a-" in email else "b"
+            token = f"synthetic-token-for-{tenant}-{email}"
+            tenant_tokens[tenant] = token
             return httpx.Response(
                 200,
                 json={
-                    "access_token": f"synthetic-token-for-{email}",
+                    "access_token": token,
                     "user": {"id": 1, "email": email},
                 },
             )
@@ -81,12 +121,22 @@ def test_run_local_saas_smoke_passes_local_mock_workflow() -> None:
             return httpx.Response(200, text="# Synthetic P6.2 Smoke Report\n")
         if method == "GET" and path == "/packages/301/rfq":
             authorization = request.headers.get("Authorization", "")
-            if authorization == "Bearer synthetic-token-for-p6-a@example.invalid":
+            if tenant_isolation_enforced and authorization == f"Bearer {tenant_tokens['a']}":
+                return httpx.Response(200, json={"requirements": []})
+            if tenant_isolation_enforced:
+                return httpx.Response(404, json={"detail": "package not found"})
+            if authorization == f"Bearer {tenant_tokens['a']}":
+                return httpx.Response(200, json={"requirements": []})
+            if authorization == f"Bearer {tenant_tokens['b']}":
                 return httpx.Response(200, json={"requirements": []})
             return httpx.Response(404, json={"detail": "package not found"})
         return httpx.Response(404, json={"detail": "unexpected test request", "path": path})
 
-    transport = httpx.MockTransport(handler)
+    return httpx.MockTransport(handler), tenant_tokens
+
+
+def test_run_local_saas_smoke_passes_local_mock_workflow() -> None:
+    transport, tenant_tokens = _mock_smoke_transport(tenant_isolation_enforced=True)
     result = run_local_saas_smoke("http://127.0.0.1:8000", transport=transport)
 
     assert result["status"] == "PASS"
@@ -95,3 +145,31 @@ def test_run_local_saas_smoke_passes_local_mock_workflow() -> None:
     assert result["tenant_isolation"]["status"] == "PASS"
     assert result["workflow"]["status"] == "PASS"
     assert "access_token" not in repr(result)
+    assert tenant_tokens["a"]
+    assert tenant_tokens["b"]
+
+    with httpx.Client(
+        base_url="http://127.0.0.1:8000",
+        transport=transport,
+    ) as client:
+        tenant_a_response = client.get(
+            "/packages/301/rfq",
+            headers={"Authorization": f"Bearer {tenant_tokens['a']}"},
+        )
+        tenant_b_response = client.get(
+            "/packages/301/rfq",
+            headers={"Authorization": f"Bearer {tenant_tokens['b']}"},
+        )
+
+    assert tenant_a_response.status_code == 200
+    assert tenant_b_response.status_code == 404
+
+
+def test_tenant_isolation_mock_rejects_cross_tenant_access() -> None:
+    transport, _tenant_tokens = _mock_smoke_transport(
+        tenant_isolation_enforced=False
+    )
+    result = run_local_saas_smoke("http://127.0.0.1:8000", transport=transport)
+
+    assert result["status"] == "FAIL"
+    assert "cross-tenant package read was not denied" in result["error"]
