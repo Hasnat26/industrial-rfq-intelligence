@@ -1,13 +1,36 @@
-# Industrial RFQ Intelligence
+<h1 align="center">Industrial RFQ Intelligence</h1>
 
 <p align="center">
-  <img src="docs/industrial-rfq-banner.svg" alt="Industrial RFQ Intelligence: from RFQ and vendor offers through evidence extraction and deterministic comparison to engineer review" width="100%">
+  <strong>Human-in-the-loop RFQ lifecycle tool for industrial plant projects: owner RFQ, vendor clarifications, technical and commercial offers, and weighted bid comparison. Evidence for every claim, human approval at every stage.</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Hasnat26/industrial-rfq-intelligence/actions/workflows/ci.yml"><img src="https://github.com/Hasnat26/industrial-rfq-intelligence/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://github.com/Hasnat26/industrial-rfq-intelligence/actions/workflows/ci.yml"><img src="https://github.com/Hasnat26/industrial-rfq-intelligence/actions/workflows/ci.yml/badge.svg?branch=main" alt="ci.yml"></a>
+  <a href="https://github.com/Hasnat26/industrial-rfq-intelligence/actions/workflows/codeql.yml"><img src="https://github.com/Hasnat26/industrial-rfq-intelligence/actions/workflows/codeql.yml/badge.svg?branch=main" alt="codeql.yml"></a>
+  <a href="https://github.com/Hasnat26/industrial-rfq-intelligence/actions/workflows/security.yml"><img src="https://github.com/Hasnat26/industrial-rfq-intelligence/actions/workflows/security.yml/badge.svg?branch=main" alt="security.yml"></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/License-MIT-61dfc1" alt="MIT License">
+</p>
+
+<p align="center">
+  <a href="#what-this-project-demonstrates">Overview</a> ·
+  <a href="#workflow">Workflow</a> ·
+  <a href="#evidence-first-design">Evidence-first design</a> ·
+  <a href="#example">Example</a> ·
+  <a href="#llm-assisted-extraction">LLM-assisted extraction</a> ·
+  <a href="#document-ingestion">Document ingestion</a> ·
+  <a href="#engineering-report">Engineering report</a> ·
+  <a href="#what-this-is-not">What this is not</a> ·
+  <a href="#technical-architecture">Technical architecture</a> ·
+  <a href="#repository-structure">Repository structure</a> ·
+  <a href="#current-scope">Current scope</a> ·
+  <a href="#engineering-context">Engineering context</a> ·
+  <a href="#development">Development</a> ·
+  <a href="#license">License</a>
+</p>
+
+<p align="center">
+  <img src="docs/industrial-rfq-banner.svg" alt="Industrial RFQ Intelligence: from RFQ and vendor offers through evidence extraction and deterministic comparison to engineer review" width="100%">
 </p>
 
 Industrial RFQ Intelligence is an end-to-end, human-in-the-loop RFQ lifecycle tool for industrial plant projects, designed for both plant-owner engineering teams and vendor engineers. It is intended to take an owner from a plant need, such as a 300 TPD cement mill line, through reviewed equipment templates and a locked RFQ, then support vendor clarifications, technical offer review and lock, commercial pricing, and the owner's comparison statement. AI helps explain requirements and draft structured documents; deterministic Python rules handle unit normalization, compliance checks, and scoring, with document-and-page sources shown for claims and unsupported items left unverified. People approve each stage: the tool proposes and explains, but never selects a vendor or approves a purchase.
@@ -65,12 +88,12 @@ Engineering review report
 
 Important claims are associated with evidence and a claim status:
 
-- \`VERIFIED\`
-- \`PARTIALLY VERIFIED\`
-- \`UNVERIFIED\`
-- \`INFERENCE\`
-- \`ASSUMPTION\`
-- \`CONTRADICTED\`
+- `VERIFIED`
+- `PARTIALLY VERIFIED`
+- `UNVERIFIED`
+- `INFERENCE`
+- `ASSUMPTION`
+- `CONTRADICTED`
 
 The workflow is designed so that unsupported information remains visible for engineering review rather than silently becoming an accepted fact.
 
