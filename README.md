@@ -10,35 +10,11 @@
   <img src="https://img.shields.io/badge/License-MIT-61dfc1" alt="MIT License">
 </p>
 
-<p align="center">
-  <strong>Evidence-first technical and commercial review for industrial procurement.</strong><br>
-  Turn RFQs and vendor quotations into traceable engineering reviews—with deterministic compliance logic and engineers in control.
-</p>
+Industrial RFQ Intelligence is an end-to-end, human-in-the-loop RFQ lifecycle tool for industrial plant projects, designed for both plant-owner engineering teams and vendor engineers. It is intended to take an owner from a plant need, such as a 300 TPD cement mill line, through reviewed equipment templates and a locked RFQ, then support vendor clarifications, technical offer review and lock, commercial pricing, and the owner's comparison statement. AI helps explain requirements and draft structured documents; deterministic Python rules handle unit normalization, compliance checks, and scoring, with document-and-page sources shown for claims and unsupported items left unverified. People approve each stage: the tool proposes and explains, but never selects a vendor or approves a purchase.
 
-<p align="center">
-  <a href="#workflow">Workflow</a> ·
-  <a href="#example">Try the example</a> ·
-  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
-  <a href="docs/DEPLOYMENT.md">Deployment</a>
-</p>
+**Status:** Today, an early LV-motor/VFD workflow supports extraction, comparison, and evidence reporting; limited weighting and integrated-score code exists, but the complete owner-side comparison-statement and ranking workflow is not yet built. Planned work is to complete the four lifecycle stages for motors and VFDs, including the full weighted comparison statement, then expand to complete plant lines.
 
-> **SaaS transition:** The evidence-aware engineering core is being extended into a project-aware industrial procurement platform. See the [product architecture](docs/SAAS_PRODUCT_ARCHITECTURE.md), [data model](docs/SAAS_DATA_MODEL.md), and [implementation roadmap](docs/SAAS_IMPLEMENTATION_ROADMAP.md).
-
-| **EXTRACT** | **COMPARE** | **TRACE** | **DECIDE** |
-|:--|:--|:--|:--|
-| Structure RFQs and quotations with grounded LLM assistance. | Apply deterministic technical rules and surface deviations. | Keep important claims connected to their source evidence. | Give engineers review actions; never make autonomous award decisions. |
-
-Industrial RFQ Intelligence is a Python-based engineering decision-support workflow combining document extraction, LLM-assisted structured reading, deterministic compliance logic, and evidence traceability.
-
-The first portfolio workflow targets:
-
-**415 V Induction Motors & VFD Supply**
-
-Given an RFQ/specification and 2–5 vendor quotations, the workflow can extract structured requirements and vendor data, normalize common engineering parameters, identify deviations, preserve quotation evidence, and produce a structured engineering review.
-
-> **Important:** The LLM assists with extraction and grounded reading. It does **not** decide technical compliance. Compliance classification is performed by deterministic Python logic.
-
-The deterministic layer now supports numeric equality plus `>=`, `<=`, `>`, `<`, inclusive numeric ranges (`400-450 V` / `400 to 450 V`), and percentage tolerances (`415 V ±5%` or `415 V +/-5%`) when units are compatible. Unsupported expressions fall back to normalized exact matching rather than being guessed.
+See the [Product Vision](docs/PRODUCT_VISION.md) for the users, lifecycle stages, approval gates, current scope, and roadmap.
 
 ## What this project demonstrates
 
@@ -188,7 +164,7 @@ This project is not:
 - a replacement for qualified engineering review;
 - a system that should make production purchasing decisions without human approval.
 
-Commercial information is presented for review. The current workflow deliberately does not rank vendors or select a procurement winner.
+Commercial information and prototype integrated scores are presented for review; they do not select a procurement winner. A complete owner-facing comparison statement and ranking workflow remains planned.
 
 ## Technical architecture
 
