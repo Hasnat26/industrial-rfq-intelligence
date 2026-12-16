@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <title>freellmpool — keyless-capable OpenAI-compatible LLM API gateway</title>
 <meta name="description" content="freellmpool catalogs free-tier LLM routes across 22 providers behind one OpenAI-compatible endpoint. Free, open-source, pip-installable; keyless start when routes are available. CLI, Python library, local proxy, and MCP server with automatic failover.">
@@ -13,28 +14,64 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://0xzr.github.io/freellmpool/">
 <style>
- :root{--bg:#0b0e14;--fg:#e6e6e6;--mut:#8a93a2;--card:#141925;--bd:#232a39;--ac:#6ea8ff}
+ :root{color-scheme:dark;--bg:#08111f;--fg:#edf4ff;--mut:#a6b4c8;--card:#101d30;--bd:#263750;--ac:#68e0c0;--blue:#8eb8ff}
  *{box-sizing:border-box}
- body{font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;margin:0;background:var(--bg);color:var(--fg);line-height:1.6}
- .wrap{max-width:820px;margin:0 auto;padding:40px 20px 80px}
- h1{font-size:30px;margin:0 0 6px;line-height:1.2}
- h2{font-size:21px;margin:40px 0 12px;border-bottom:1px solid var(--bd);padding-bottom:6px}
- h3{font-size:16px;margin:22px 0 4px}
+ html{scroll-behavior:smooth;scroll-padding-top:24px}
+ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;background:radial-gradient(ellipse at 78% 3%,#15304a 0,transparent 35%),var(--bg);color:var(--fg);line-height:1.65}
+ .skip-link{position:absolute;left:16px;top:-60px;z-index:10;background:var(--ac);color:#07141c;padding:10px 14px;border-radius:8px}
+ .skip-link:focus{top:12px}
+ .wrap{max-width:1160px;margin:0 auto;padding:22px 28px 72px}
+ .topbar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:8px 0 26px;border-bottom:1px solid #ffffff16}
+ .brand{font-weight:850;font-size:18px;letter-spacing:-.04em;color:var(--fg)}
+ nav{display:flex;align-items:center;gap:24px}
+ nav a,.hero-links a{font-size:14px;color:var(--mut)}
+ nav a:hover,.hero-links a:hover{color:var(--ac)}
+ .nav-cta{padding:8px 13px;border:1px solid #68e0c066;border-radius:999px;color:var(--ac)!important}
+ .hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);align-items:center;gap:44px;padding:76px 0 48px}
+ .eyebrow,.panel-kicker{display:inline-flex;align-items:center;gap:8px;color:var(--ac);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+ .eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 16px var(--ac)}
+ h1{font-size:clamp(42px,6vw,72px);letter-spacing:-.065em;line-height:1.02;margin:16px 0}
+ h1 span{color:var(--ac)}
+ h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.04em;margin:68px 0 18px}
+ h3{font-size:16px;letter-spacing:-.01em;margin:22px 0 6px}
  .tag{color:var(--mut);font-size:15px;margin:0 0 18px}
- a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}
+ a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+ a:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:4px;border-radius:4px}
  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
- pre{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px 16px;overflow:auto;font-size:14px}
- code{background:#1b2230;padding:1px 5px;border-radius:4px;font-size:.92em}
+ pre{background:#07101d;border:1px solid var(--bd);border-radius:14px;padding:16px 18px;overflow:auto;font-size:13px}
+ code{background:#1b2b42;padding:2px 6px;border-radius:5px;font-size:.9em}
  pre code{background:none;padding:0}
- .lead{font-size:17px}
- table{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px;background:var(--card);border:1px solid var(--bd);border-radius:8px;overflow:hidden}
- th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--bd)}
- th{color:var(--mut);font-weight:600}
- .badges a{margin-right:6px}
- .note{background:var(--card);border:1px solid var(--bd);border-left:3px solid var(--ac);border-radius:6px;padding:10px 14px;font-size:14px;margin:14px 0}
- .faq h3{color:#cdd6e4}
- .meta{color:var(--mut);font-size:13px;margin-top:34px;border-top:1px solid var(--bd);padding-top:14px}
+ .lead{font-size:17px;color:#d4deed;max-width:720px}
+ .hero .lead strong{color:var(--fg)}
+ .hero-panel{min-width:0;background:linear-gradient(145deg,#13263b,#0d192a);border:1px solid #68e0c044;border-radius:18px;padding:26px;box-shadow:0 24px 80px #0005}
+ .hero-panel h2{font-size:21px;margin:14px 0 8px}
+ .hero-panel p{color:var(--mut);font-size:14px;margin:0}
+ .hero-panel pre{margin:18px 0 0;border-color:#ffffff20;white-space:pre-wrap;overflow-wrap:anywhere}
+ .hero-links{display:flex;flex-wrap:wrap;gap:18px;margin-top:24px}
+ .hero-links a:first-child{color:var(--ac)}
+ .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 34px}
+ .stat{background:#ffffff06;border:1px solid #ffffff12;border-radius:12px;padding:14px 16px}
+ .stat strong{display:block;color:var(--fg);font-size:23px;letter-spacing:-.04em}
+ .stat span{color:var(--mut);font-size:12px}
+ .note{background:linear-gradient(110deg,#142740,#101d30);border:1px solid var(--bd);border-left:3px solid var(--ac);border-radius:12px;padding:15px 18px;font-size:14px;margin:22px 0}
+ .note strong{color:var(--ac)}
+ .table-wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:12px}
+ table{width:100%;min-width:720px;border-collapse:collapse;margin:0;font-size:14px;background:#0e1a2b}
+ th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--bd)}
+ th{color:var(--mut);font-weight:650;background:#ffffff06}
+ tr:last-child td{border-bottom:0}
+ .feature-list,.guide-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;list-style:none;padding:0}
+ .feature-list li,.guide-list li{background:linear-gradient(145deg,#111f32,#0d1828);border:1px solid var(--bd);border-radius:12px;padding:16px 18px}
+ .feature-list strong{color:var(--fg)}
+ .guide-list a{font-weight:650}
+ .faq-heading{border-top:1px solid var(--bd);padding-top:18px}
+ .faq h3{color:var(--fg);margin:0;padding:19px 0 0}
+ .faq p{color:var(--mut);margin:6px 0 18px}
+ .meta{color:var(--mut);font-size:13px;margin-top:48px;border-top:1px solid var(--bd);padding-top:18px}
  ul{padding-left:20px}
+ @media(max-width:760px){.wrap{padding:16px 18px 52px}.topbar{align-items:flex-start}.topbar nav{justify-content:flex-end;gap:12px;flex-wrap:wrap}.topbar nav a{font-size:12px}.hero{grid-template-columns:1fr;gap:24px;padding:52px 0 32px}.hero-panel{max-width:560px}.stats{margin-bottom:24px}}
+ @media(max-width:520px){.topbar{display:block}.topbar nav{justify-content:flex-start;margin-top:16px}.feature-list,.guide-list{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:11px 9px}.stat strong{font-size:19px}.stat span{font-size:11px}table{font-size:12px}th,td{padding:9px 8px}}
+ @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 </style>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="freellmpool — free LLM API pool for agents">
@@ -43,29 +80,51 @@
 <meta name="twitter:image" content="https://0xzr.github.io/freellmpool/assets/social-preview.png">
 </head>
 <body>
-<div class="wrap">
+<a class="skip-link" href="#main">Skip to content</a>
+<main class="wrap" id="main">
+<header class="topbar">
+<a class="brand" href="#top">freellmpool</a>
+<nav aria-label="Main navigation">
+<a href="#features">Features</a>
+<a href="#compare">Compare</a>
+<a href="#guides">Guides</a>
+<a href="#faq">FAQ</a>
+<a class="nav-cta" href="#quickstart">Quick start</a>
+</nav>
+</header>
 
-<h1>freellmpool</h1>
-<p class="tag">A free, open-source, OpenAI-compatible gateway with 22 cataloged LLM providers.</p>
+<section class="hero" id="top">
+<div>
+<p class="eyebrow">One gateway · 22 provider catalog</p>
+<h1>Free LLMs.<br><span>One simple pool.</span></h1>
+<p class="tag">A free, open-source, OpenAI-compatible gateway for developers and AI agents.</p>
 
-<p class="lead"><strong>freellmpool is a free, open-source Python tool that catalogs free-tier routes across 22 LLM
-providers — Groq, Cerebras, NVIDIA, Google Gemini, OpenRouter, Cloudflare, Mistral, Cohere and more —
-behind one OpenAI-compatible endpoint.</strong> It runs as a command-line tool, a Python library, a
-local proxy, and an <a href="https://modelcontextprotocol.io">MCP</a> server, with automatic failover
-when a provider is rate-limited and per-day quota tracking across tiers. Several providers (Pollinations,
-OVHcloud, and Kilo Gateway) need no API key, and LLM7 works without one, so <code>pip install freellmpool</code> can answer without signup when a keyless provider is up.
-The proxy speaks the OpenAI API and includes an experimental Anthropic-compatible path, so existing apps
-and coding agents such as Codex, Claude Code, and aider can run on pooled free models.</p>
+<p class="lead"><strong>freellmpool pools free-tier routes from 22 LLM providers behind one OpenAI-compatible endpoint.</strong>
+Use it as a command-line tool, Python library, local proxy, or
+<a href="https://modelcontextprotocol.io">MCP</a> server—with automatic failover and per-day quota tracking.
+Start without a key when a keyless provider is available, or add provider keys to expand the pool.
+An experimental Anthropic-compatible path lets tools such as Claude Code use the same gateway.</p>
 
+<div class="hero-links">
+<a href="https://github.com/0xzr/freellmpool">Explore on GitHub ↗</a>
+<a href="https://pypi.org/project/freellmpool/">PyPI package ↗</a>
+<a href="https://github.com/0xzr/freellmpool/blob/main/CHANGELOG.md">Changelog ↗</a>
+</div>
+</div>
+<aside class="hero-panel" id="quickstart">
+<span class="panel-kicker">Start in seconds</span>
+<h2>One install. One endpoint.</h2>
+<p>Try a keyless route when one is available, or add provider keys for a larger pool.</p>
 <pre><code>pip install freellmpool
-freellmpool ask "Explain the CAP theorem in one sentence."   # keyless when routes are available</code></pre>
+freellmpool ask "Explain the CAP theorem in one sentence."</code></pre>
+</aside>
+</section>
 
-<p class="badges">
-<a href="https://github.com/0xzr/freellmpool">GitHub</a> ·
-<a href="https://pypi.org/project/freellmpool/">PyPI</a> ·
-<a href="https://github.com/0xzr/freellmpool/blob/main/CHANGELOG.md">Changelog</a> ·
-MIT license
-</p>
+<div class="stats" aria-label="Catalog summary">
+<div class="stat"><strong>22</strong><span>cataloged providers</span></div>
+<div class="stat"><strong>178</strong><span>enabled chat routes</span></div>
+<div class="stat"><strong>431</strong><span>cataloged chat models</span></div>
+</div>
 
 <div class="note"><strong>Release status.</strong> Latest release: 0.1.0, available from both
 GitHub and PyPI. It includes the audited provider catalog, bounded streaming and sentinel hardening,
@@ -75,7 +134,8 @@ the existing repository-local OpenCode plugins.
 <code>opencode-freellmpool-tui</code> are CI-tested but were not published on npm as of 2026-08-29;
 use their repository-local installation paths.</div>
 
-<h2>How it compares</h2>
+<h2 id="compare">A different kind of gateway</h2>
+<div class="table-wrap">
 <table>
 <tr><th>Tool</th><th>What it is</th><th>Install</th><th>Keyless start</th><th>CLI / library / proxy / MCP</th></tr>
 <tr><td><strong>freellmpool</strong></td><td>Pools many providers' <em>free tiers</em></td><td><code>pip install</code></td><td>Yes (keyless routes)</td><td>All four</td></tr>
@@ -83,11 +143,12 @@ use their repository-local installation paths.</div>
 <tr><td>LiteLLM</td><td>Multi-provider SDK/proxy (bring your own keys)</td><td><code>pip install</code></td><td>No</td><td>Library + proxy</td></tr>
 <tr><td>Self-hosted free-API servers</td><td>A server you deploy</td><td>Docker + config</td><td>No (deploy first)</td><td>Server only</td></tr>
 </table>
+</div>
 <p class="tag">freellmpool's niche: the <em>keyless, pip-installable client</em> for squeezing the hosted free
 tiers — not a server you deploy and not a paid aggregator.</p>
 
-<h2>What you can do with it</h2>
-<ul>
+<h2 id="features">Built for everyday AI workflows</h2>
+<ul class="feature-list">
 <li><strong>Use free LLMs from the command line:</strong> <code>freellmpool ask "..."</code>, pipe stdin, pin a provider/model.</li>
 <li><strong>OpenAI-compatible proxy:</strong> point <code>OPENAI_BASE_URL</code> at <code>freellmpool proxy</code> for most text, embedding, and transcription calls. Text-only Responses and Anthropic Messages stream incrementally; rich content and tools retain their buffered compatibility path.</li>
 <li><strong>Use the unified browser UI:</strong> open <code>/dashboard</code> or <code>/playground</code>. The public shell contains no pool data; on a keyed proxy it keeps the entered token only in page memory and authenticates each protected data call by header.</li>
@@ -102,8 +163,8 @@ tiers — not a server you deploy and not a paid aggregator.</p>
 <li><strong>See what's usable right now:</strong> <code>freellmpool capacity status</code> and <code>freellmpool providers health</code> show which free tiers are healthy, near quota, or missing a key — see the <a href="capacity-management.html">capacity guide</a>.</li>
 </ul>
 
-<h2>Guides</h2>
-<ul>
+<h2 id="guides">Explore the guides</h2>
+<ul class="guide-list">
 <li><a href="best-free-llm-api-gateway.html">Best free LLM API gateway (2026) — compared</a></li>
 <li><a href="freellmpool-vs-litellm-vs-openrouter.html">freellmpool vs LiteLLM vs OpenRouter</a></li>
 <li><a href="free-openai-api-alternatives.html">Free alternatives to the OpenAI API</a></li>
@@ -122,7 +183,7 @@ tiers — not a server you deploy and not a paid aggregator.</p>
 <a href="free-nvidia-api.html">NVIDIA</a> ·
 <a href="free-mistral-api.html">Mistral</a></p>
 
-<h2 class="faq">FAQ</h2>
+<h2 id="faq" class="faq-heading">Frequently asked questions</h2>
 <div class="faq">
 
 <h3>Is there a free, OpenAI-compatible LLM API gateway?</h3>
@@ -195,7 +256,7 @@ for provider routing, ToS, and privacy notes.</p>
 <p class="meta">Free and open source (MIT). Latest release: 0.1.0. Page updated 2026-08-29.
 Project: <a href="https://github.com/0xzr/freellmpool">github.com/0xzr/freellmpool</a></p>
 
-</div>
+</main>
 
 <script type="application/ld+json">
 {
