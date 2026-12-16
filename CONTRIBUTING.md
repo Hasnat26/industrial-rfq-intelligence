@@ -14,7 +14,7 @@ ruff check .
 pytest
 ```
 
-The primary product implementation is under `src/freellmpool/industrial.py` and `src/freellmpool/industrial_report.py`. The `freellmpool` package namespace is retained as an internal compatibility namespace; it is not the product identity.
+The primary product implementation is under `src/industrial_rfq/shared/industrial.py` and `src/industrial_rfq/stage4_evaluation/industrial_report.py`.
 
 ## Product contribution rules
 
@@ -30,7 +30,7 @@ The primary product implementation is under `src/freellmpool/industrial.py` and 
 ```bash
 ruff check .
 pytest
-python -m mypy --follow-imports=skip src/freellmpool/industrial.py src/freellmpool/industrial_report.py
+python -m mypy --follow-imports=skip src/industrial_rfq/shared/industrial.py src/industrial_rfq/stage4_evaluation/industrial_report.py
 industrial-rfq-intelligence industrial-rfq --input examples/industrial_rfq/sample_input.json --json
 industrial-rfq-intelligence industrial-rfq --input examples/industrial_rfq/sample_input.json --markdown
 ```

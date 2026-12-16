@@ -5,8 +5,8 @@ import io
 from fastapi.testclient import TestClient
 from pypdf import PdfWriter
 
-from freellmpool.api import app
-from freellmpool.api.db import Base, engine
+from industrial_rfq.api import app
+from industrial_rfq.api.db import Base, engine
 
 client = TestClient(app)
 

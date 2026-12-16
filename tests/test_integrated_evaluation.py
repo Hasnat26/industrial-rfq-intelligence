@@ -1,4 +1,4 @@
-from freellmpool.integrated_evaluation import build_integrated_evaluation
+from industrial_rfq.stage4_evaluation.integrated_evaluation import build_integrated_evaluation
 
 
 def _technical(score: float = 100.0, **extra: int | float) -> dict[str, object]:

@@ -12,9 +12,9 @@ from datetime import UTC, datetime, timedelta
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from freellmpool.api import ratelimit
-from freellmpool.api.app import app
-from freellmpool.api.db import AuthSession, Base, SessionLocal, User, engine
+from industrial_rfq.api import ratelimit
+from industrial_rfq.api.app import app
+from industrial_rfq.api.db import AuthSession, Base, SessionLocal, User, engine
 
 client = TestClient(app)
 

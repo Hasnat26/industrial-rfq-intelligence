@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-from freellmpool.api.app import app
-from freellmpool.api.db import Base, engine
+from industrial_rfq.api.app import app
+from industrial_rfq.api.db import Base, engine
 
 client = TestClient(app)
 

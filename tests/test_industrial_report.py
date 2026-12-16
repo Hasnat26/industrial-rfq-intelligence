@@ -1,5 +1,5 @@
-from freellmpool.industrial import CommercialValue, Requirement, VendorValue, build_report
-from freellmpool.industrial_report import render_engineering_report
+from industrial_rfq.shared.industrial import CommercialValue, Requirement, VendorValue, build_report
+from industrial_rfq.stage4_evaluation.industrial_report import render_engineering_report
 
 
 def test_render_engineering_report_contains_evidence_and_controls() -> None:

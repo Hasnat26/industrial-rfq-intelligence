@@ -16,8 +16,9 @@ def test_ci_is_scoped_to_the_industrial_rfq_product() -> None:
 
     assert workflow.count("\n  industrial:\n") == 1
     assert "pytest tests/test_industrial_demo.py tests/test_industrial_report.py" in workflow
-    assert "freellmpool.industrial" in workflow
-    assert "freellmpool.industrial_report" in workflow
+    assert "industrial_rfq.shared.industrial" in workflow
+    assert "industrial_rfq.stage4_evaluation.industrial_report" in workflow
+    assert "freellmpool" not in workflow
     assert "industrial-rfq-intelligence industrial-rfq" in workflow
 
 
@@ -50,7 +51,7 @@ def test_ci_validates_active_product_surfaces() -> None:
 
     for required in (
         "ruff check .",
-        "mypy --follow-imports=skip src/freellmpool/industrial.py src/freellmpool/industrial_report.py",
+        "mypy --follow-imports=skip src/industrial_rfq/shared/industrial.py src/industrial_rfq/stage4_evaluation/industrial_report.py",
         "industrial-rfq-intelligence --version",
         "industrial-rfq-intelligence industrial-rfq --input examples/industrial_rfq/sample_input.json --json",
         "industrial-rfq-intelligence industrial-rfq --input examples/industrial_rfq/sample_input.json --markdown",

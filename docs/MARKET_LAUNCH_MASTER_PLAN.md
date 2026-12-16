@@ -73,7 +73,7 @@ production.
 - Priority: P1. Status: **PASS** (resolved 2026-10-15; decision D-021).
 - Decision: 80/70 floors unchanged, enforced at the agent-orchestrator level
   (never CI — foreclosed by `tests/test_ci_config.py`), scoped to the shipped
-  industrial core (`--cov=freellmpool.industrial --cov=freellmpool.industrial_report`),
+  industrial core (`--cov=industrial_rfq.shared.industrial --cov=industrial_rfq.stage4_evaluation.industrial_report`),
   matching CI's own coverage scope. `AGENTS.md`, `.coverage-thresholds.json`,
   and the recorded decision now agree; thresholds stay the source of truth.
 - Evidence: scoped gate executed on 2026-10-15 with exit codes captured —
@@ -245,7 +245,7 @@ restore connection + live server identity guard
 
 ### P4-AUTH-03 — Systematic object-level access (IDOR) sweep
 - Priority: P1. Status: **PASS** (sweep completed 2026-10-15).
-- Evidence: every path-parameter endpoint in `src/freellmpool/api/app.py` was
+- Evidence: every path-parameter endpoint in `src/industrial_rfq/api/app.py` was
   enumerated and audited: all tenant-owning endpoints resolve the object and
   require `is_member(db, user.id, ...organization_id)` before the workflow
   gates (404, indistinguishable from nonexistent). The audit is recorded as a

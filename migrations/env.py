@@ -12,7 +12,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-from freellmpool.api.db import DATABASE_URL, Base
+from industrial_rfq.api.db import DATABASE_URL, Base
 
 config = context.config
 

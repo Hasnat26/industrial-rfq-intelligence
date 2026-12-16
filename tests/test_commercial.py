@@ -3,8 +3,8 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from freellmpool.api import app
-from freellmpool.api.db import (
+from industrial_rfq.api import app
+from industrial_rfq.api.db import (
     Base,
     OrganizationMembership,
     SessionLocal,
@@ -408,7 +408,7 @@ def test_usage_reconciliation_detects_existing_overage_without_mutating_state() 
     )
     assert response.status_code == 200
 
-    from freellmpool.api.db import SessionLocal, UsageRecord
+    from industrial_rfq.api.db import SessionLocal, UsageRecord
     db = SessionLocal()
     try:
         db.add(
@@ -434,7 +434,7 @@ def test_usage_reconciliation_detects_existing_overage_without_mutating_state() 
 def test_subscription_rollover_advances_expired_period(monkeypatch) -> None:
     from datetime import UTC, datetime
 
-    from freellmpool.api.db import OrganizationSubscription, SessionLocal
+    from industrial_rfq.api.db import OrganizationSubscription, SessionLocal
 
     organization = client.post("/organizations", json={"name": "Rollover Org"}).json()
     db = SessionLocal()
@@ -469,7 +469,7 @@ def test_subscription_rollover_is_idempotent_when_period_current() -> None:
 def test_get_subscription_automatically_rolls_active_expired_period() -> None:
     from datetime import UTC, datetime
 
-    from freellmpool.api.db import OrganizationSubscription, SessionLocal
+    from industrial_rfq.api.db import OrganizationSubscription, SessionLocal
 
     organization = client.post("/organizations", json={"name": "Automatic Rollover Org"}).json()
     db = SessionLocal()
@@ -493,7 +493,7 @@ def test_get_subscription_automatically_rolls_active_expired_period() -> None:
 def test_canceled_subscription_does_not_roll_forward() -> None:
     from datetime import UTC, datetime
 
-    from freellmpool.api.db import OrganizationSubscription, SessionLocal
+    from industrial_rfq.api.db import OrganizationSubscription, SessionLocal
 
     organization = client.post("/organizations", json={"name": "Canceled Period Org"}).json()
     client.put(
@@ -525,7 +525,7 @@ def test_internal_reconciliation_requires_secret(monkeypatch) -> None:
 def test_internal_reconciliation_rolls_active_expired_subscriptions(monkeypatch) -> None:
     from datetime import UTC, datetime
 
-    from freellmpool.api.db import OrganizationSubscription, SessionLocal
+    from industrial_rfq.api.db import OrganizationSubscription, SessionLocal
 
     monkeypatch.setenv("INDUSTRIAL_RFQ_INTERNAL_RECONCILIATION_SECRET", "reconcile-secret")
     organization = client.post("/organizations", json={"name": "Internal Reconcile Org"}).json()
@@ -552,7 +552,7 @@ def test_internal_reconciliation_rolls_active_expired_subscriptions(monkeypatch)
 
 
 def test_usage_reconciliation_reports_unknown_and_negative_usage_anomalies() -> None:
-    from freellmpool.api.db import SessionLocal, UsageRecord
+    from industrial_rfq.api.db import SessionLocal, UsageRecord
 
     organization = client.post("/organizations", json={"name": "Anomaly Org"}).json()
     db = SessionLocal()
@@ -636,8 +636,8 @@ def test_reconciliation_health_reports_latest_completed_run(monkeypatch) -> None
 
 
 def test_scheduler_safe_reconciliation_runner_records_completion() -> None:
-    from freellmpool.api.db import CommercialReconciliationRun, SessionLocal
-    from freellmpool.api.reconciliation import run_commercial_reconciliation
+    from industrial_rfq.api.db import CommercialReconciliationRun, SessionLocal
+    from industrial_rfq.platform.reconciliation import run_commercial_reconciliation
 
     client.post("/organizations", json={"name": "Scheduler Runner Org"})
     db = SessionLocal()
@@ -847,10 +847,10 @@ def test_reconciliation_initial_flush_failure_is_sanitized(
 
     from fastapi import HTTPException
 
-    from freellmpool.api.db import CommercialReconciliationRun
-    from freellmpool.api.reconciliation import run_commercial_reconciliation
+    from industrial_rfq.api.db import CommercialReconciliationRun
+    from industrial_rfq.platform.reconciliation import run_commercial_reconciliation
 
-    caplog.set_level(logging.ERROR, logger="freellmpool.api.reconciliation")
+    caplog.set_level(logging.ERROR, logger="industrial_rfq.platform.reconciliation")
     db = FailingReconciliationSession(fail_initial_flush=True)
 
     with pytest.raises(HTTPException) as exc_info:
@@ -876,10 +876,10 @@ def test_reconciliation_operation_failure_persists_only_safe_error_type(
 
     from fastapi import HTTPException
 
-    from freellmpool.api.db import CommercialReconciliationRun
-    from freellmpool.api.reconciliation import run_commercial_reconciliation
+    from industrial_rfq.api.db import CommercialReconciliationRun
+    from industrial_rfq.platform.reconciliation import run_commercial_reconciliation
 
-    caplog.set_level(logging.ERROR, logger="freellmpool.api.reconciliation")
+    caplog.set_level(logging.ERROR, logger="industrial_rfq.platform.reconciliation")
     db = FailingReconciliationSession()
 
     with pytest.raises(HTTPException) as exc_info:
@@ -905,10 +905,10 @@ def test_reconciliation_failure_record_commit_failure_is_sanitized(
 
     from fastapi import HTTPException
 
-    from freellmpool.api.db import CommercialReconciliationRun
-    from freellmpool.api.reconciliation import run_commercial_reconciliation
+    from industrial_rfq.api.db import CommercialReconciliationRun
+    from industrial_rfq.platform.reconciliation import run_commercial_reconciliation
 
-    caplog.set_level(logging.ERROR, logger="freellmpool.api.reconciliation")
+    caplog.set_level(logging.ERROR, logger="industrial_rfq.platform.reconciliation")
     db = FailingReconciliationSession(fail_failure_commit=True)
 
     with pytest.raises(HTTPException) as exc_info:
@@ -933,10 +933,10 @@ def test_reconciliation_rollback_failure_is_sanitized(
 
     from fastapi import HTTPException
 
-    from freellmpool.api.db import CommercialReconciliationRun
-    from freellmpool.api.reconciliation import run_commercial_reconciliation
+    from industrial_rfq.api.db import CommercialReconciliationRun
+    from industrial_rfq.platform.reconciliation import run_commercial_reconciliation
 
-    caplog.set_level(logging.ERROR, logger="freellmpool.api.reconciliation")
+    caplog.set_level(logging.ERROR, logger="industrial_rfq.platform.reconciliation")
     db = FailingReconciliationSession(fail_rollback=True)
 
     with pytest.raises(HTTPException) as exc_info:
@@ -962,9 +962,9 @@ def test_reconciliation_cleanup_rollback_failure_is_sanitized(
 
     from fastapi import HTTPException
 
-    from freellmpool.api.reconciliation import run_commercial_reconciliation
+    from industrial_rfq.platform.reconciliation import run_commercial_reconciliation
 
-    caplog.set_level(logging.ERROR, logger="freellmpool.api.reconciliation")
+    caplog.set_level(logging.ERROR, logger="industrial_rfq.platform.reconciliation")
     db = FailingReconciliationSession(
         fail_failure_commit=True,
         fail_rollback=True,

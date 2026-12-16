@@ -28,28 +28,12 @@ coverage/
 .env.local
 .env.*.local
 
-# BEADS / metaswarm runtime
-.beads/beads.db
-.beads/daemon.lock
-.beads/daemon.pid
-.beads/daemon.log
-.beads/temp/
-.beads/context/
-.beads/plans/
-.metaswarm/logs/
-.metaswarm/prompts/
-.metaswarm/specs/
-.metaswarm/handoffs/
-.metaswarm/deploy/
-
 # Secrets & local state — never commit these
 .env
 .env.*
 !.env.example
 *.key
 **/api_key
-.freellmpool/
-freellmpool-state/
 
 # Editor / OS
 .idea/
@@ -58,7 +42,3 @@ freellmpool-state/
 
 # Local codegraph index (not part of the project)
 .codegraph/
-
-# Beads / Dolt files (added by bd init)
-.dolt/
-.beads-credential-key

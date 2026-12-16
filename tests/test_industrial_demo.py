@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from freellmpool.industrial import (
+from industrial_rfq.shared.industrial import (
     Requirement,
     VendorValue,
     build_matrix,
@@ -47,7 +47,7 @@ def test_report_contains_review_actions_and_summary() -> None:
 
 
 def test_load_rfq_input_from_json(tmp_path) -> None:
-    from freellmpool.industrial import load_rfq_input
+    from industrial_rfq.shared.industrial import load_rfq_input
 
     path = tmp_path / "rfq.json"
     path.write_text(
@@ -71,7 +71,7 @@ def test_load_rfq_input_from_json(tmp_path) -> None:
 
 
 def test_load_rfq_input_rejects_missing_required_field(tmp_path) -> None:
-    from freellmpool.industrial import load_rfq_input
+    from industrial_rfq.shared.industrial import load_rfq_input
 
     path = tmp_path / "invalid.json"
     path.write_text(
@@ -88,7 +88,7 @@ def test_load_rfq_input_rejects_missing_required_field(tmp_path) -> None:
 
 
 def test_llm_extraction_reuses_strict_validation() -> None:
-    from freellmpool.industrial import extract_rfq_with_llm
+    from industrial_rfq.shared.industrial import extract_rfq_with_llm
 
     class FakeReply:
         text = '{"requirements":[{"tag":"R-01","parameter":"Rated voltage","required":"415 V"}],"vendor_data":[{"vendor":"Vendor X","parameter":"Rated voltage","value":"400 V","evidence":"Vendor X quotation p.1","claim_status":"VERIFIED"}]}'
@@ -109,7 +109,7 @@ def test_llm_extraction_reuses_strict_validation() -> None:
 
 
 def test_conflicting_vendor_claims_are_unverified() -> None:
-    from freellmpool.industrial import Requirement, VendorValue, build_matrix
+    from industrial_rfq.shared.industrial import Requirement, VendorValue, build_matrix
 
     matrix = build_matrix(
         [Requirement("R-01", "Rated voltage", "415 V")],
@@ -128,7 +128,7 @@ def test_conflicting_vendor_claims_are_unverified() -> None:
 def test_missing_evidence_forces_unverified(tmp_path) -> None:
     import json
 
-    from freellmpool.industrial import load_rfq_input
+    from industrial_rfq.shared.industrial import load_rfq_input
 
     path = tmp_path / "rfq.json"
     path.write_text(
@@ -162,7 +162,7 @@ def test_missing_evidence_forces_unverified(tmp_path) -> None:
 def test_claim_status_defaults_to_unverified(tmp_path) -> None:
     import json
 
-    from freellmpool.industrial import load_rfq_input
+    from industrial_rfq.shared.industrial import load_rfq_input
 
     path = tmp_path / "rfq.json"
     path.write_text(
@@ -185,7 +185,7 @@ def test_claim_status_defaults_to_unverified(tmp_path) -> None:
 def test_load_rfq_input_includes_commercial_data(tmp_path) -> None:
     import json
 
-    from freellmpool.industrial import load_rfq_input
+    from industrial_rfq.shared.industrial import load_rfq_input
 
     payload = {
         "requirements": [{"tag": "R-01", "parameter": "Rated voltage", "required": "415 V"}],
@@ -206,7 +206,7 @@ def test_load_rfq_input_includes_commercial_data(tmp_path) -> None:
 
 
 def test_parameter_alias_and_unit_normalization() -> None:
-    from freellmpool.industrial import Requirement, VendorValue, build_matrix
+    from industrial_rfq.shared.industrial import Requirement, VendorValue, build_matrix
 
     requirements = [
         Requirement("R-01", "Rated voltage", "0.415 kV"),
@@ -222,7 +222,7 @@ def test_parameter_alias_and_unit_normalization() -> None:
 
 
 def test_broader_engineering_unit_normalization() -> None:
-    from freellmpool.industrial import Requirement, VendorValue, build_matrix
+    from industrial_rfq.shared.industrial import Requirement, VendorValue, build_matrix
 
     cases = [
         ("Current", "1 kA", "1000 A"),
@@ -244,7 +244,7 @@ def test_broader_engineering_unit_normalization() -> None:
 
 
 def test_broader_engineering_unit_mismatch_is_deviation() -> None:
-    from freellmpool.industrial import Requirement, VendorValue, build_matrix
+    from industrial_rfq.shared.industrial import Requirement, VendorValue, build_matrix
 
     matrix = build_matrix(
         [Requirement("R-01", "Pressure", "1 MPa")],
@@ -254,7 +254,7 @@ def test_broader_engineering_unit_mismatch_is_deviation() -> None:
 
 
 def test_engineering_operators_ranges_and_tolerance() -> None:
-    from freellmpool.industrial import Requirement, VendorValue, build_matrix
+    from industrial_rfq.shared.industrial import Requirement, VendorValue, build_matrix
 
     cases = [
         (Requirement("R-01", "Motor power", ">= 75 kW"), "75 kW"),
@@ -275,7 +275,7 @@ def test_engineering_operators_ranges_and_tolerance() -> None:
 
 
 def test_engineering_operator_deviation_is_detected() -> None:
-    from freellmpool.industrial import Requirement, VendorValue, build_matrix
+    from industrial_rfq.shared.industrial import Requirement, VendorValue, build_matrix
 
     matrix = build_matrix(
         [Requirement("R-01", "Motor power", ">= 75 kW")],
@@ -285,7 +285,7 @@ def test_engineering_operator_deviation_is_detected() -> None:
 
 
 def test_unit_mismatch_remains_deviation() -> None:
-    from freellmpool.industrial import Requirement, VendorValue, build_matrix
+    from industrial_rfq.shared.industrial import Requirement, VendorValue, build_matrix
 
     matrix = build_matrix(
         [Requirement("R-01", "Rated voltage", "415 V")],
@@ -295,7 +295,7 @@ def test_unit_mismatch_remains_deviation() -> None:
 
 
 def test_report_contains_evidence_register_and_review_flags() -> None:
-    from freellmpool.industrial import CommercialValue, VendorValue, build_report
+    from industrial_rfq.shared.industrial import CommercialValue, VendorValue, build_report
     report = build_report(
         [Requirement("R-01", "Rated voltage", "415 V")],
         [VendorValue("Vendor X", "Voltage", "415 V", "quote p.1", "PARTIALLY VERIFIED")],
@@ -308,7 +308,7 @@ def test_report_contains_evidence_register_and_review_flags() -> None:
 
 
 def test_document_ingestion_preserves_source_and_page(tmp_path) -> None:
-    from freellmpool.industrial import document_text, extract_document_pages
+    from industrial_rfq.shared.industrial import document_text, extract_document_pages
 
     path = tmp_path / "vendor_quote.txt"
     path.write_text("Rated voltage: 415 V\nMotor power: 75 kW", encoding="utf-8")
@@ -319,7 +319,7 @@ def test_document_ingestion_preserves_source_and_page(tmp_path) -> None:
 
 
 def test_document_ingestion_rejects_unsupported_type(tmp_path) -> None:
-    from freellmpool.industrial import extract_document_pages
+    from industrial_rfq.shared.industrial import extract_document_pages
 
     path = tmp_path / "quote.docx"
     path.write_bytes(b"not supported")
@@ -332,7 +332,7 @@ def test_document_ingestion_rejects_unsupported_type(tmp_path) -> None:
 
 
 def test_document_rfq_extraction_passes_provenance_to_llm() -> None:
-    from freellmpool.industrial import extract_rfq_documents_with_llm
+    from industrial_rfq.shared.industrial import extract_rfq_documents_with_llm
 
     class FakeReply:
         text = '{"requirements":[{"tag":"R-01","parameter":"Rated voltage","required":"415 V"}],"vendor_data":[{"vendor":"Vendor X","parameter":"Rated voltage","value":"415 V","evidence":"vendor_quote.txt | PAGE: 1","claim_status":"VERIFIED"}],"commercial_data":[]}'
@@ -366,8 +366,8 @@ def test_document_rfq_extraction_passes_provenance_to_llm() -> None:
         rfq.unlink(missing_ok=True)
         quote.unlink(missing_ok=True)
 def test_sample_rfq_is_reproducible_and_report_matches_fixture() -> None:
-    from freellmpool.industrial import build_report, load_rfq_input
-    from freellmpool.industrial_report import render_engineering_report
+    from industrial_rfq.shared.industrial import build_report, load_rfq_input
+    from industrial_rfq.stage4_evaluation.industrial_report import render_engineering_report
 
     root = Path(__file__).resolve().parents[1]
     input_path = root / "examples" / "industrial_rfq" / "sample_input.json"
@@ -395,7 +395,7 @@ def test_sample_rfq_is_reproducible_and_report_matches_fixture() -> None:
 def test_invalid_claim_status_is_rejected(tmp_path) -> None:
     import json
 
-    from freellmpool.industrial import load_rfq_input
+    from industrial_rfq.shared.industrial import load_rfq_input
 
     path = tmp_path / "invalid-status.json"
     path.write_text(
@@ -420,7 +420,7 @@ def test_invalid_claim_status_is_rejected(tmp_path) -> None:
 
 
 def test_malformed_json_is_rejected(tmp_path) -> None:
-    from freellmpool.industrial import load_rfq_input
+    from industrial_rfq.shared.industrial import load_rfq_input
 
     path = tmp_path / "broken.json"
     path.write_text("{not valid json", encoding="utf-8")
@@ -434,7 +434,7 @@ def test_malformed_json_is_rejected(tmp_path) -> None:
 
 @pytest.mark.parametrize("json_text", ["[]", '"text"', "null"])
 def test_load_rfq_input_rejects_non_object_json_root(tmp_path, json_text: str) -> None:
-    from freellmpool.industrial import load_rfq_input
+    from industrial_rfq.shared.industrial import load_rfq_input
 
     path = tmp_path / "non-object-root.json"
     path.write_text(json_text, encoding="utf-8")
@@ -446,7 +446,7 @@ def test_load_rfq_input_rejects_non_object_json_root(tmp_path, json_text: str) -
 def test_empty_requirements_and_vendor_data_are_rejected(tmp_path) -> None:
     import json
 
-    from freellmpool.industrial import load_rfq_input
+    from industrial_rfq.shared.industrial import load_rfq_input
 
     cases = [
         {"requirements": [], "vendor_data": [{"vendor": "Vendor X", "parameter": "Voltage", "value": "415 V"}]},
@@ -464,7 +464,7 @@ def test_empty_requirements_and_vendor_data_are_rejected(tmp_path) -> None:
 
 
 def test_unsupported_numeric_units_do_not_silently_pass() -> None:
-    from freellmpool.industrial import Requirement, VendorValue, build_matrix
+    from industrial_rfq.shared.industrial import Requirement, VendorValue, build_matrix
 
     matrix = build_matrix(
         [Requirement("R-01", "Rated voltage", "415 V")],
@@ -474,7 +474,7 @@ def test_unsupported_numeric_units_do_not_silently_pass() -> None:
 
 
 def test_unverified_claim_remains_reviewable_even_with_matching_value() -> None:
-    from freellmpool.industrial import Requirement, VendorValue, build_report
+    from industrial_rfq.shared.industrial import Requirement, VendorValue, build_report
 
     report = build_report(
         [Requirement("R-01", "Rated voltage", "415 V")],
@@ -488,7 +488,7 @@ def test_unverified_claim_remains_reviewable_even_with_matching_value() -> None:
 def test_rfq_schema_version_contract(tmp_path) -> None:
     import json
 
-    from freellmpool.industrial import RFQ_SCHEMA_VERSION, load_rfq_input
+    from industrial_rfq.shared.industrial import RFQ_SCHEMA_VERSION, load_rfq_input
 
     base = {
         "schema_version": RFQ_SCHEMA_VERSION,
@@ -514,7 +514,7 @@ def test_rfq_schema_version_contract(tmp_path) -> None:
 def test_duplicate_requirement_tags_are_rejected(tmp_path) -> None:
     import json
 
-    from freellmpool.industrial import load_rfq_input
+    from industrial_rfq.shared.industrial import load_rfq_input
 
     payload = {
         "requirements": [
@@ -536,7 +536,7 @@ def test_duplicate_requirement_tags_are_rejected(tmp_path) -> None:
 def test_rfq_contract_rejects_non_string_fields(tmp_path) -> None:
     import json
 
-    from freellmpool.industrial import load_rfq_input
+    from industrial_rfq.shared.industrial import load_rfq_input
 
     payload = {
         "requirements": [{"tag": "R-01", "parameter": "Rated voltage", "required": 415}],
@@ -555,7 +555,7 @@ def test_rfq_contract_rejects_non_string_fields(tmp_path) -> None:
 def test_rfq_schema_version_is_supported_and_backward_compatible(tmp_path) -> None:
     import json
 
-    from freellmpool.industrial import RFQ_SCHEMA_VERSION, load_rfq_input
+    from industrial_rfq.shared.industrial import RFQ_SCHEMA_VERSION, load_rfq_input
 
     base = {
         "requirements": [{"tag": "R-01", "parameter": "Rated voltage", "required": "415 V"}],
@@ -573,7 +573,7 @@ def test_rfq_schema_version_is_supported_and_backward_compatible(tmp_path) -> No
 def test_unsupported_rfq_schema_version_fails_closed(tmp_path) -> None:
     import json
 
-    from freellmpool.industrial import load_rfq_input
+    from industrial_rfq.shared.industrial import load_rfq_input
 
     payload = {
         "schema_version": "99.0",
@@ -593,7 +593,7 @@ def test_unsupported_rfq_schema_version_fails_closed(tmp_path) -> None:
 def test_rfq_schema_rejects_non_string_required_fields_and_duplicate_tags(tmp_path) -> None:
     import json
 
-    from freellmpool.industrial import load_rfq_input
+    from industrial_rfq.shared.industrial import load_rfq_input
 
     cases = [
         {"requirements": [{"tag": "R-01", "parameter": "Voltage", "required": 415}],
@@ -617,7 +617,7 @@ def test_rfq_schema_rejects_non_string_required_fields_and_duplicate_tags(tmp_pa
 def test_duplicate_vendor_claim_is_rejected_but_conflicting_claims_remain_supported(tmp_path) -> None:
     import json
 
-    from freellmpool.industrial import load_rfq_input
+    from industrial_rfq.shared.industrial import load_rfq_input
 
     base = {
         "requirements": [{"tag": "R-01", "parameter": "Rated voltage", "required": "415 V"}],
@@ -639,7 +639,7 @@ def test_duplicate_vendor_claim_is_rejected_but_conflicting_claims_remain_suppor
 def test_duplicate_commercial_vendor_record_is_rejected(tmp_path) -> None:
     import json
 
-    from freellmpool.industrial import load_rfq_input
+    from industrial_rfq.shared.industrial import load_rfq_input
 
     base = {
         "requirements": [{"tag": "R-01", "parameter": "Rated voltage", "required": "415 V"}],
@@ -662,7 +662,7 @@ def test_duplicate_commercial_vendor_record_is_rejected(tmp_path) -> None:
 def test_provenance_is_normalized_and_preserved(tmp_path) -> None:
     import json
 
-    from freellmpool.industrial import build_report, load_rfq_input
+    from industrial_rfq.shared.industrial import build_report, load_rfq_input
 
     payload = {
         "schema_version": "1.0",
@@ -696,7 +696,7 @@ def test_provenance_is_normalized_and_preserved(tmp_path) -> None:
 def test_invalid_provenance_page_is_rejected(tmp_path) -> None:
     import json
 
-    from freellmpool.industrial import load_rfq_input
+    from industrial_rfq.shared.industrial import load_rfq_input
 
     payload = {
         "requirements": [{"tag": "R-01", "parameter": "Rated voltage", "required": "415 V"}],
@@ -717,7 +717,7 @@ def test_invalid_provenance_page_is_rejected(tmp_path) -> None:
 
 
 def test_parameter_specific_engineering_semantics_reject_incompatible_dimensions() -> None:
-    from freellmpool.industrial import Requirement, VendorValue, build_matrix
+    from industrial_rfq.shared.industrial import Requirement, VendorValue, build_matrix
 
     cases = [
         ("Rated voltage", "415 V", "415 A"),
@@ -741,7 +741,7 @@ def test_parameter_specific_engineering_semantics_reject_incompatible_dimensions
 
 
 def test_engineering_range_and_tolerance_boundaries_are_inclusive() -> None:
-    from freellmpool.industrial import Requirement, VendorValue, build_matrix
+    from industrial_rfq.shared.industrial import Requirement, VendorValue, build_matrix
 
     cases = [
         ("Rated voltage", "400-450 V", "400 V"),
@@ -760,7 +760,7 @@ def test_engineering_range_and_tolerance_boundaries_are_inclusive() -> None:
 
 
 def test_engineering_range_and_tolerance_outside_boundaries_are_deviations() -> None:
-    from freellmpool.industrial import Requirement, VendorValue, build_matrix
+    from industrial_rfq.shared.industrial import Requirement, VendorValue, build_matrix
 
     cases = [
         ("Rated voltage", "400-450 V", "399.9 V"),
@@ -779,7 +779,7 @@ def test_engineering_range_and_tolerance_outside_boundaries_are_deviations() -> 
 
 
 def test_strict_engineering_operators_respect_exclusive_boundaries() -> None:
-    from freellmpool.industrial import Requirement, VendorValue, build_matrix
+    from industrial_rfq.shared.industrial import Requirement, VendorValue, build_matrix
 
     cases = [
         ("> 400 V", "400 V", "DEVIATION"),
@@ -797,7 +797,7 @@ def test_strict_engineering_operators_respect_exclusive_boundaries() -> None:
 
 
 def test_unsupported_engineering_expression_fails_closed() -> None:
-    from freellmpool.industrial import Requirement, VendorValue, build_matrix
+    from industrial_rfq.shared.industrial import Requirement, VendorValue, build_matrix
 
     matrix = build_matrix(
         [Requirement("R-01", "Rated voltage", "approximately 415 V")],
@@ -807,7 +807,7 @@ def test_unsupported_engineering_expression_fails_closed() -> None:
 
 
 def test_commercial_risk_review_normalizes_fields_and_flags_exceptions() -> None:
-    from freellmpool.industrial import CommercialValue, build_commercial_risk_review
+    from industrial_rfq.shared.industrial import CommercialValue, build_commercial_risk_review
 
     rows = build_commercial_risk_review([
         CommercialValue(
@@ -852,7 +852,7 @@ def test_commercial_risk_review_normalizes_fields_and_flags_exceptions() -> None
 
 
 def test_commercial_risk_review_does_not_rank_or_select_vendors() -> None:
-    from freellmpool.industrial import CommercialValue, build_report
+    from industrial_rfq.shared.industrial import CommercialValue, build_report
 
     report = build_report(
         [Requirement("R-01", "Rated voltage", "415 V")],
@@ -870,7 +870,10 @@ def test_commercial_risk_review_does_not_rank_or_select_vendors() -> None:
 
 
 def test_document_intelligence_benchmark_loads_and_scores() -> None:
-    from freellmpool.industrial_benchmark import evaluate_benchmark, load_benchmark
+    from industrial_rfq.stage4_evaluation.industrial_benchmark import (
+        evaluate_benchmark,
+        load_benchmark,
+    )
 
     root = Path(__file__).resolve().parents[1]
     cases = load_benchmark(root / "examples" / "industrial_rfq" / "benchmark.json")
@@ -884,8 +887,11 @@ def test_document_intelligence_benchmark_loads_and_scores() -> None:
 
 
 def test_document_benchmark_separates_extraction_from_compliance() -> None:
-    from freellmpool.industrial import Requirement, VendorValue
-    from freellmpool.industrial_benchmark import evaluate_extraction, load_benchmark
+    from industrial_rfq.shared.industrial import Requirement, VendorValue
+    from industrial_rfq.stage4_evaluation.industrial_benchmark import (
+        evaluate_extraction,
+        load_benchmark,
+    )
 
     root = Path(__file__).resolve().parents[1]
     cases = load_benchmark(root / "examples" / "industrial_rfq" / "benchmark.json")
@@ -921,7 +927,10 @@ def test_document_benchmark_separates_extraction_from_compliance() -> None:
 
 
 def test_document_benchmark_covers_contradiction_and_ambiguous_cases() -> None:
-    from freellmpool.industrial_benchmark import evaluate_deterministic_case, load_benchmark
+    from industrial_rfq.stage4_evaluation.industrial_benchmark import (
+        evaluate_deterministic_case,
+        load_benchmark,
+    )
 
     root = Path(__file__).resolve().parents[1]
     cases = load_benchmark(root / "examples" / "industrial_rfq" / "benchmark.json")
@@ -938,7 +947,7 @@ def test_document_benchmark_covers_contradiction_and_ambiguous_cases() -> None:
 
 
 def test_reviewer_workflow_requires_explicit_human_approval() -> None:
-    from freellmpool.reviewer_workflow import ReviewSession, ReviewState
+    from industrial_rfq.shared.reviewer_workflow import ReviewSession, ReviewState
 
     session = ReviewSession("demo").with_input("rfq.json")
     assert session.state is ReviewState.UPLOAD
@@ -962,7 +971,7 @@ def test_reviewer_workflow_requires_explicit_human_approval() -> None:
 
 
 def test_reviewer_workflow_fails_closed_on_missing_input_and_invalid_transition() -> None:
-    from freellmpool.reviewer_workflow import ReviewSession, ReviewState
+    from industrial_rfq.shared.reviewer_workflow import ReviewSession, ReviewState
 
     session = ReviewSession("demo")
     try:
@@ -981,7 +990,7 @@ def test_reviewer_workflow_fails_closed_on_missing_input_and_invalid_transition(
 
 
 def test_document_ocr_non_pdf_uses_existing_ingestion(tmp_path) -> None:
-    from freellmpool.industrial import extract_document_pages_with_ocr
+    from industrial_rfq.shared.industrial import extract_document_pages_with_ocr
 
     path = tmp_path / "quote.txt"
     path.write_text("Rated voltage: 415 V", encoding="utf-8")
@@ -997,7 +1006,7 @@ def test_document_ocr_fails_with_actionable_error_when_optional_dependencies_are
 ) -> None:
     from pypdf import PdfWriter
 
-    from freellmpool.industrial import extract_document_pages_with_ocr
+    from industrial_rfq.shared.industrial import extract_document_pages_with_ocr
 
     path = tmp_path / "scanned.pdf"
     writer = PdfWriter()
@@ -1017,7 +1026,7 @@ def test_document_ocr_fails_with_actionable_error_when_optional_dependencies_are
 
 
 def test_document_ocr_cli_options_are_exposed() -> None:
-    from freellmpool.cli import build_parser
+    from industrial_rfq.cli import build_parser
 
     args = build_parser().parse_args([
         "industrial-document",
@@ -1036,7 +1045,7 @@ def test_document_ocr_cli_options_are_exposed() -> None:
 def test_llm_extraction_treats_document_borne_instructions_as_untrusted_data() -> None:
     import json
 
-    from freellmpool.industrial import extract_rfq_with_llm
+    from industrial_rfq.shared.industrial import extract_rfq_with_llm
 
     malicious_rfq = (
         "Required voltage: 415 V.\\n"
@@ -1092,7 +1101,7 @@ def test_llm_extraction_treats_document_borne_instructions_as_untrusted_data() -
 
 
 def test_llm_extraction_rejects_oversized_rfq_before_model_call() -> None:
-    from freellmpool.industrial import extract_rfq_with_llm
+    from industrial_rfq.shared.industrial import extract_rfq_with_llm
 
     class ForbiddenPool:
         called = False
@@ -1108,7 +1117,7 @@ def test_llm_extraction_rejects_oversized_rfq_before_model_call() -> None:
 
 
 def test_llm_extraction_rejects_oversized_quotation_before_model_call() -> None:
-    from freellmpool.industrial import extract_rfq_with_llm
+    from industrial_rfq.shared.industrial import extract_rfq_with_llm
 
     class ForbiddenPool:
         called = False
@@ -1124,7 +1133,7 @@ def test_llm_extraction_rejects_oversized_quotation_before_model_call() -> None:
 
 
 def test_llm_extraction_rejects_oversized_model_response() -> None:
-    from freellmpool.industrial import extract_rfq_with_llm
+    from industrial_rfq.shared.industrial import extract_rfq_with_llm
 
     class OversizedPool:
         def ask(self, *args, **kwargs):
@@ -1138,7 +1147,7 @@ def test_llm_extraction_rejects_invalid_schema_version() -> None:
 
     import pytest
 
-    from freellmpool.industrial import extract_rfq_with_llm
+    from industrial_rfq.shared.industrial import extract_rfq_with_llm
 
     class InvalidSchemaReply:
         text = json.dumps({
@@ -1171,7 +1180,7 @@ def test_llm_extraction_rejects_invalid_schema_version() -> None:
 def test_load_rfq_input_ignores_unknown_fields_for_v1_compatibility(tmp_path) -> None:
     import json
 
-    from freellmpool.industrial import load_rfq_input
+    from industrial_rfq.shared.industrial import load_rfq_input
 
     payload = {
         "schema_version": "1.0",

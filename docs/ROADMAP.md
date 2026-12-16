@@ -47,7 +47,7 @@ The product will not become:
 - an unattended vendor-selection system;
 - a system that presents inferred claims as verified evidence.
 
-The legacy `freellmpool` runtime modules remain in the repository only where needed for implementation compatibility. They are not the product roadmap.
+The legacy `freellmpool` gateway modules were removed in December 2026; the product lives in the `industrial_rfq` package.
 
 ## Master milestone: P3-M14 → P3-M28 — Production Readiness
 
@@ -66,10 +66,10 @@ The next phase is tracked as one master milestone with sequential sub-milestones
 ### P3-M16 — Industrial core API cleanup — DONE
 - [x] Audit legacy `freellmpool` identity leakage from product-facing output/API. *(Product-facing surfaces return the industrial identity, e.g. `build_report` reports `product: industrial-rfq-intelligence`; the remaining leakage was stale test fixtures pointing at `0xzr/freellmpool`, removed in P3-M15.)*
 - [x] Replace misleading legacy product strings where safe.
-- [x] Preserve the compatibility namespace only where required and documented. *(The `freellmpool` Python package namespace is retained deliberately as the documented compatibility namespace — see "Explicit non-goals"; it is not product roadmap surface.)*
+- [x] Preserve the compatibility namespace only where required and documented. *(Superseded December 2026: the `freellmpool` namespace and gateway code were removed; all product code is in `industrial_rfq`.)* *(The `freellmpool` Python package namespace is retained deliberately as the documented compatibility namespace — see "Explicit non-goals"; it is not product roadmap surface.)*
 
 ### P3-M17 — Input/schema contract hardening — DONE
-- [x] Define a versioned Industrial RFQ input schema. *(`docs/RFQ_INPUT_SCHEMA.md`, current version `1.0`; `RFQ_SCHEMA_VERSION` in `src/freellmpool/industrial.py`.)*
+- [x] Define a versioned Industrial RFQ input schema. *(`docs/RFQ_INPUT_SCHEMA.md`, current version `1.0`; `RFQ_SCHEMA_VERSION` in `src/industrial_rfq/shared/industrial.py`.)*
 - [x] Harden type/required-field validation. *(`load_rfq_input` fails closed with `ValueError` on malformed JSON, wrong types, empty required collections, duplicate requirement tags, invalid claim statuses, unsupported versions.)*
 - [x] Add duplicate, malformed-value, and compatibility cases.
 - [x] Document schema compatibility expectations. *(Missing `schema_version` is treated as `1.0`; unsupported versions rejected — documented in the schema doc.)*
@@ -114,7 +114,7 @@ The next phase is tracked as one master milestone with sequential sub-milestones
 - [x] Audit legacy gateway/provider/MCP/SEO documentation, HTML, issue templates, scripts and assets.
 - [x] Remove obsolete legacy public material from the repository surface.
 - [x] Remove stale demo/social-preview/tokenmax binary assets tied to the legacy surface.
-- [x] Recheck the primary README/product documentation surface; retained `freellmpool` only where required for implementation compatibility.
+- [x] Recheck the primary README/product documentation surface; retained `freellmpool` only where required for implementation compatibility *(removed entirely in December 2026)*.
 
 ### P3-M25 — Security/dependency gate — DONE
 - [x] Verify and enforce Bandit, pip-audit, zizmor and container security workflows.

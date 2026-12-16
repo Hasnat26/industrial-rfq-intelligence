@@ -10,4 +10,4 @@ Legacy gateway-specific publication and deployment workflows were removed during
 
 The project is currently a portfolio engineering prototype rather than a published MCP/plugin/container distribution. Release automation for those legacy surfaces is deliberately out of scope.
 
-Product CI should validate the current repository as **Industrial RFQ Intelligence**, while the internal `freellmpool` Python namespace remains only as a compatibility implementation detail.
+Product CI validates the repository as **Industrial RFQ Intelligence**, implemented in the `industrial_rfq` Python package.

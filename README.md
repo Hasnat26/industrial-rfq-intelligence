@@ -13,20 +13,12 @@
 </p>
 
 <p align="center">
-  <a href="#what-this-project-demonstrates">Overview</a> ·
-  <a href="#workflow">Workflow</a> ·
-  <a href="#evidence-first-design">Evidence-first design</a> ·
-  <a href="#example">Example</a> ·
-  <a href="#llm-assisted-extraction">LLM-assisted extraction</a> ·
-  <a href="#document-ingestion">Document ingestion</a> ·
-  <a href="#engineering-report">Engineering report</a> ·
-  <a href="#what-this-is-not">What this is not</a> ·
-  <a href="#technical-architecture">Technical architecture</a> ·
-  <a href="#repository-structure">Repository structure</a> ·
-  <a href="#current-scope">Current scope</a> ·
-  <a href="#engineering-context">Engineering context</a> ·
-  <a href="#development">Development</a> ·
-  <a href="#license">License</a>
+  <a href="#the-four-stages">Four stages</a> ·
+  <a href="#example">Quick start</a> ·
+  <a href="#evidence-first-design">Evidence</a> ·
+  <a href="#technical-architecture">Architecture</a> ·
+  <a href="#repository-structure">Structure</a> ·
+  <a href="#development">Development</a>
 </p>
 
 <p align="center">
@@ -35,54 +27,52 @@
 
 Industrial RFQ Intelligence is an end-to-end, human-in-the-loop RFQ lifecycle tool for industrial plant projects, designed for both plant-owner engineering teams and vendor engineers. It is intended to take an owner from a plant need, such as a 300 TPD cement mill line, through reviewed equipment templates and a locked RFQ, then support vendor clarifications, technical offer review and lock, commercial pricing, and the owner's comparison statement. AI helps explain requirements and draft structured documents; deterministic Python rules handle unit normalization, compliance checks, and scoring, with document-and-page sources shown for claims and unsupported items left unverified. People approve each stage: the tool proposes and explains, but never selects a vendor or approves a purchase.
 
-**Status:** Today, LV-motor/VFD extraction, comparison, evidence reporting, and a template-based owner RFQ draft/review/lock flow are available; owner locks gate vendor offer submission in that flow. Multi-round AI-guided RFQ design, vendor-side Stages 2–3, and the complete owner comparison statement/ranking remain planned; limited weighting and integrated-score code is only a prototype. The roadmap is to complete all four stages for motors and VFDs, then expand to full plant lines.
+## The four stages
 
-See the [Product Vision](docs/PRODUCT_VISION.md) for the users, lifecycle stages, approval gates, current scope, and roadmap.
+The tool is organised as four stages. Each stage can be started on its own: a user who already has the stage's input does not need to run the stages before it. Every stage ends with a human approval; the tool proposes and explains, and a person decides.
 
-## What this project demonstrates
+| Stage | Who uses it | Input | Output | Status |
+|---|---|---|---|---|
+| 1. RFQ | Plant owner | A plant need, e.g. a 300 TPD cement mill line, or requirement lines | A reviewed, locked RFQ | Partial |
+| 2. Clarifications | Vendor | The customer's RFQ | The list of information still needed before an offer can be made | Planned |
+| 3. Offers | Vendor | Full requirements, or a locked technical offer | A technical offer, or a commercial offer built on the locked technical offer | Planned |
+| 4. Comparison | Plant owner | Technical and commercial offers from several vendors | A weighted comparison statement with an L1 / L2 / L3 ranking | Working (ranking labels planned) |
 
-- Industrial RFQ and quotation intelligence
-- Engineering requirement extraction
-- LLM-assisted grounded document reading
-- Deterministic technical compliance evaluation
-- Technical deviation detection
-- Basic engineering-unit and parameter normalization
-- Commercial-data structuring
-- Evidence registers and claim-status tracking
-- Universal document normalization through MarkItDown with source/page provenance
-- Python CLI and reusable library architecture
-- Automated testing and CI/CD-oriented project structure
-- Engineering/EPC decision-support thinking
+### Stage 1: owner requirement to RFQ
 
-The design is intentionally aligned with real industrial workflows such as vendor technical-commercial evaluation, EPC procurement support, FAT/SAT documentation review, and automation-package engineering.
+- **Input:** requirement lines for an equipment category (motors and VFDs today).
+- **Output:** an RFQ document, a list of mandatory parameters that are still missing, and an owner RFQ lock.
+- **Approval:** the owner reviews the draft and locks it; vendor offers are accepted only against a locked RFQ.
+- **Available today:** category templates with mandatory parameters, RFQ draft, revisions and lock (web/API flow).
+- **Planned:** expanding a high-level need, such as a 300 TPD cement line, into a full requirement list.
+- **Code:** `src/industrial_rfq/stage1_rfq/`, API routes in `src/industrial_rfq/api/app.py`.
 
-## Workflow
+### Stage 2: vendor clarifications
 
-~~~text
-RFQ / Specification
-        │
-        ▼
-Document ingestion
-        │
-        ▼
-LLM-assisted structured extraction
-        │
-        ▼
-Normalization
-        │
-        ▼
-Deterministic compliance engine
-        │
-        ├── COMPLIANT
-        ├── DEVIATION
-        └── UNVERIFIED
-        │
-        ▼
-Evidence register
-        │
-        ▼
-Engineering review report
-~~~
+- **Input:** a customer RFQ, as a document or structured requirements.
+- **Output:** a list of the technical and commercial information the vendor still needs from the customer, each item tied to the RFQ text it comes from.
+- **Approval:** the vendor engineer reviews the list before it is sent.
+- **Status:** planned. The existing RFQ reading and normalisation (`shared/`) will be reused.
+- **Code:** `src/industrial_rfq/stage2_clarification/`.
+
+### Stage 3: technical and commercial offers
+
+- **Input:** full customer requirements for a technical offer, or a locked technical offer for a commercial offer.
+- **Output:** a line-by-line technical offer with deviations stated, or a commercial offer (price basis, currency, lead time, warranty, payment terms) built on the locked technical offer.
+- **Approval:** the vendor locks the technical offer before the commercial offer is prepared; a person approves both before release.
+- **Status:** planned.
+- **Code:** `src/industrial_rfq/stage3_offer/`.
+
+### Stage 4: comparison statement and ranking
+
+- **Input:** technical and commercial offers from several vendors against the same requirements.
+- **Output:** a technical compliance matrix (`COMPLIANT`, `DEVIATION`, `UNVERIFIED`), owner clarification requests for gaps, a commercial comparison, a weighted technical/commercial score (70/30 by default, configurable), an evidence register and an engineering report.
+- **Approval:** results end at `READY_FOR_HUMAN_SELECTION`; the tool never selects a vendor.
+- **Available today:** all of the above; the file-based CLI runs this stage on its own (see [Example](#example)).
+- **Planned:** explicit L1 / L2 / L3 ranking labels in the comparison statement.
+- **Code:** `src/industrial_rfq/stage4_evaluation/`.
+
+See the [Product Vision](docs/PRODUCT_VISION.md) for users, approval gates and roadmap.
 
 ## Evidence-first design
 
@@ -135,8 +125,6 @@ industrial-rfq-intelligence industrial-rfq \
   --json
 ~~~
 
-The current Python package/CLI namespace remains \`freellmpool\` for implementation compatibility while the repository and product are being separated from the original gateway identity. Package identity cleanup is tracked as a subsequent hardening milestone.
-
 ## LLM-assisted extraction
 
 Raw RFQ and quotation text can be passed through the grounded extraction boundary:
@@ -153,7 +141,7 @@ The extraction layer is constrained to explicitly stated engineering facts and e
 The canonical document-normalization layer uses Microsoft's MIT-licensed MarkItDown package to convert supported source documents into Markdown before engineering extraction. PDF pages are normalized independently so the resulting Markdown retains explicit page markers; TXT/Markdown, Word, PowerPoint, Excel, and image inputs can enter through the same normalization boundary.
 
 ~~~python
-from freellmpool.document_normalizer import normalize_document
+from industrial_rfq.shared.document_normalizer import normalize_document
 
 normalized = normalize_document("specification.pdf")
 print(normalized.markdown)
@@ -216,45 +204,18 @@ This separation is central to the project's reliability model: generative output
 ## Repository structure
 
 ~~~text
-industrial-rfq-intelligence/
-├── src/freellmpool/
-│   ├── industrial.py
-│   ├── industrial_report.py
-│   └── ...
-├── examples/
-│   └── industrial_rfq/
-├── tests/
-├── docs/
-├── industrial_demo.py
-├── INDUSTRIAL_PRODUCT.md
-└── pyproject.toml
+src/industrial_rfq/
+├── shared/              data model, evidence, document reading, review workflow
+├── stage1_rfq/          Stage 1: requirement templates for the owner RFQ
+├── stage2_clarification/  Stage 2 (planned)
+├── stage3_offer/        Stage 3 (planned)
+├── stage4_evaluation/   Stage 4: comparison, scoring, decision support, reports
+├── api/                 web app, database, authentication
+└── platform/            features outside the four stages: plans, billing, lifecycle, assets, memory
+examples/industrial_rfq/ sample inputs and reports
+tests/
+docs/
 ~~~
-
-## Current scope
-
-Implemented:
-
-- structured RFQ input validation
-- vendor quotation data validation
-- LLM-assisted grounded extraction
-- commercial-field extraction
-- engineering parameter aliases
-- broader engineering-unit normalization (A/kA, Hz, rpm, Nm, °C, pressure, length, mass)
-- deterministic compliance matrix
-- evidence register
-- PDF/TXT/Markdown text ingestion
-- source/page provenance
-- engineering Markdown report
-- CLI JSON/Markdown output
-- automated test and CI configuration
-
-Planned product work includes table extraction, broader document coverage, richer reporting, expanded engineering validation, and reviewer-oriented workflow interfaces. Scanned-PDF OCR is implemented as an optional ingestion capability.
-
-## Engineering context
-
-The project is designed from an industrial automation/EPC perspective, where technical requirements, vendor offers, documentary evidence, commercial constraints, and human engineering review must remain distinguishable.
-
-The portfolio use case is intentionally narrower than a generic AI assistant: it focuses on turning unstructured industrial procurement documents into traceable engineering decision-support data.
 
 ## Development
 

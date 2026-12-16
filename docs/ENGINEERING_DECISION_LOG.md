@@ -6,6 +6,26 @@ documents: `docs/MARKET_LAUNCH_MASTER_PLAN.md` (backlog),
 `docs/LAUNCH_ACCEPTANCE_MATRIX.md` (gates), `docs/FINAL_ACCEPTANCE.md`
 (evidence table).
 
+## D-022 — Remove the legacy freellmpool gateway; organise by the four stages
+(2026-12-16)
+
+- **Decision:** move all product code into one `industrial_rfq` package with
+  `shared/`, `stage1_rfq/`, `stage2_clarification/`, `stage3_offer/`,
+  `stage4_evaluation/`, `api/` and `platform/`, and delete the inherited
+  `freellmpool` gateway code, tests, integrations, plugins, scripts and
+  gateway-only documents. LLM extraction uses a small built-in client
+  (`industrial_rfq.shared.llm_client`, `INDUSTRIAL_RFQ_LLM_*` settings).
+- **Why:** the product is the four-stage RFQ workflow described in
+  `docs/PRODUCT_VISION.md`; the gateway was unrelated code that made the
+  repository harder to understand and maintain.
+- **Alternatives considered:** keep `freellmpool` as a compatibility namespace
+  (the previous position, see D-021 and the roadmap); rejected because nothing
+  outside this repository depends on it.
+- **Consequence:** older entries below still name `freellmpool` paths; they are
+  kept as written as a historical record. Coverage scope is now
+  `industrial_rfq.shared.industrial` and
+  `industrial_rfq.stage4_evaluation.industrial_report`.
+
 ## D-021 — P0-CI-03: coverage floors enforced at agent level, scoped to
 the industrial core (2026-10-15)
 

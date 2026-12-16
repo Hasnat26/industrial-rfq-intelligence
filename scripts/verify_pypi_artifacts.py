@@ -179,7 +179,7 @@ def fetch_pypi_version(
         url,
         headers={
             "Accept": "application/json",
-            "User-Agent": "freellmpool-release-verifier/1",
+            "User-Agent": "industrial-rfq-release-verifier/1",
         },
     )
     try:

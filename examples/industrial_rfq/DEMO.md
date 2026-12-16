@@ -32,7 +32,7 @@ industrial-rfq-intelligence industrial-document examples/industrial_rfq/source_d
 
 The existing interfaces do not automatically combine several normalized documents into the RFQ extraction command. For this example, `raw_input.json` is the explicit text handoff: its RFQ and quotation text should be checked against the normalized source documents and updated manually if the source documents change. It preserves the source quotation references in the text supplied to extraction.
 
-With a model provider configured through the normal FreeLLMPool configuration, run the existing LLM-assisted extraction and deterministic review:
+With a model endpoint configured through the `INDUSTRIAL_RFQ_LLM_BASE_URL`, `INDUSTRIAL_RFQ_LLM_MODEL` and `INDUSTRIAL_RFQ_LLM_API_KEY` environment variables (see `.env.example`), run the existing LLM-assisted extraction and deterministic review:
 
 ```bash
 industrial-rfq-intelligence industrial-rfq --extract examples/industrial_rfq/raw_input.json --json > /tmp/pilot-review.json
