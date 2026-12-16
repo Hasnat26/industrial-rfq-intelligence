@@ -68,12 +68,14 @@ The owner loads the received offers, potentially from five to ten vendors. The t
 
 ## Current state and roadmap
 
-The current product is an early implementation of part of **Stage 4** for one equipment family: low-voltage motors and VFDs. It supports RFQ/quotation extraction, technical and commercial comparison inputs, and evidence-backed reporting. The repository also contains limited configurable technical/commercial weighting and integrated-score code; this is prototype functionality, not a complete owner-side CS workflow with the full lifecycle, offer set, and ranking experience described above.
+The current product has an early implementation of **Stage 4** for one equipment family: low-voltage motors and VFDs. It supports RFQ/quotation extraction, technical and commercial comparison inputs, and evidence-backed reporting. A first **Stage 1** slice is also available for MOTOR/VFD packages: an owner can start from the existing product-category parameter template, record the need, review or enter values, create traceable revisions, and lock the RFQ only after mandatory template fields are present. Vendor offers are blocked for these template-workflow packages until the owner locks the RFQ.
+
+This Stage 1 slice is deliberately template-driven and human-reviewed; it does not yet generate plant equipment lists, provide conversational AI explanations/recommendations, or implement an engineer-approved plant-type template registry. Vendor-side clarification workflow and technical-to-commercial offer locks in **Stages 2–3** remain incomplete. The repository also contains limited configurable technical/commercial weighting and integrated-score code; this is prototype functionality, not a complete owner-side CS workflow with the full lifecycle, offer set, and ranking experience described above.
 
 The intended roadmap is:
 
-1. **Current foundation:** Improve the Stage 4 motors/VFD extraction, comparison, evidence, and report workflow.
-2. **Complete the motor/VFD lifecycle:** Build and connect Stages 1–3 for owner RFQ preparation, vendor clarifications, and technical-then-commercial offers.
+1. **Current foundation:** Improve the Stage 4 motors/VFD extraction, comparison, evidence, and report workflow; harden and extend the first template-based Stage 1 owner draft/lock slice.
+2. **Complete the motor/VFD lifecycle:** Add reviewed template governance and guided owner requirement design, then build vendor clarification (Stage 2) and technical-then-commercial offers (Stage 3).
 3. **Complete owner-side CS:** Turn the existing limited score primitives into the complete weighted comparison statement and vendor/price ranking workflow, with human review gates.
 4. **Expand to plant lines:** Extend from the motors/VFD equipment family to engineer-reviewed templates and lifecycle workflows for full plant projects, such as a cement mill line.
 

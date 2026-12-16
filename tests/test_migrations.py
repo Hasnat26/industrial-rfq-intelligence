@@ -119,6 +119,14 @@ def test_migration_upgrades_a_clean_database(tmp_path: Path) -> None:
     tables = _tables(database)
     assert EXPECTED_TABLES <= tables, EXPECTED_TABLES - tables
     assert "alembic_version" in tables
+    connection = sqlite3.connect(database)
+    try:
+        package_columns = {
+            row[1] for row in connection.execute("PRAGMA table_info(procurement_packages)")
+        }
+    finally:
+        connection.close()
+    assert {"owner_rfq_workflow", "owner_rfq_locked"} <= package_columns
 
 
 def test_migration_downgrade_and_upgrade_round_trip(tmp_path: Path) -> None:

@@ -129,6 +129,128 @@ def test_generated_rfq_uses_only_current_revision_requirements() -> None:
     ]
 
 
+def test_template_workflow_requires_all_mandatory_fields_and_owner_lock_before_offers() -> None:
+    organization = client.post("/organizations", json={"name": "Owner RFQ Gate Org"}).json()
+    project = client.post(
+        "/projects",
+        json={"organization_id": organization["id"], "name": "Motor Upgrade"},
+    ).json()
+    package = client.post(
+        "/packages",
+        json={
+            "project_id": project["id"],
+            "name": "Mill Drive Motor",
+            "category": "MOTOR",
+            "owner_need": "Replace the existing 90 kW mill drive motor.",
+            "owner_rfq_workflow": True,
+            "requirements": [
+                {"tag": "R-01", "parameter": "Rated power", "required_value": "90 kW"},
+                {"tag": "R-02", "parameter": "Rated voltage", "required_value": "415 V"},
+            ],
+        },
+    )
+    assert package.status_code == 201, package.text
+    package_id = package.json()["id"]
+
+    before_lock = client.post(
+        f"/packages/{package_id}/offers",
+        json={"vendor_name": "Vendor A"},
+    )
+    assert before_lock.status_code == 409
+    assert "owner must lock the RFQ" in before_lock.json()["detail"]
+
+    batch_before_lock = client.post(
+        f"/packages/{package_id}/quotations/batch",
+        data={"entries": '[{"vendor_name":"Vendor B","technical_revision":"R1"}]'},
+        files=[("files", ("vendor-b.txt", b"Offer", "text/plain"))],
+    )
+    assert batch_before_lock.status_code == 409
+    assert "owner must lock the RFQ" in batch_before_lock.json()["detail"]
+
+    incomplete_lock = client.post(f"/packages/{package_id}/owner-rfq-lock")
+    assert incomplete_lock.status_code == 409
+    assert incomplete_lock.json()["detail"] == (
+        "mandatory template parameters are missing: Frequency, Rated speed"
+    )
+    draft_rfq = client.get(f"/packages/{package_id}/rfq").json()
+    assert draft_rfq["owner_rfq_workflow"] is True
+    assert draft_rfq["owner_rfq_locked"] is False
+    assert draft_rfq["missing_template_parameters"] == ["Frequency", "Rated speed"]
+
+    revision = client.post(
+        f"/packages/{package_id}/rfq-revisions",
+        json={
+            "reason": "Complete the motor duty requirements.",
+            "requirements": [
+                {"tag": "R-01", "parameter": "Rated power", "required_value": "90 kW"},
+                {"tag": "R-02", "parameter": "Rated voltage", "required_value": "415 V"},
+                {"tag": "R-03", "parameter": "Frequency", "required_value": "50 Hz"},
+                {"tag": "R-04", "parameter": "Rated speed", "required_value": "1480 rpm"},
+            ],
+        },
+    )
+    assert revision.status_code == 201, revision.text
+
+    locked = client.post(f"/packages/{package_id}/owner-rfq-lock")
+    assert locked.status_code == 200, locked.text
+    assert locked.json()["owner_rfq_locked"] is True
+
+    offer = client.post(
+        f"/packages/{package_id}/offers",
+        json={"vendor_name": "Vendor A"},
+    )
+    assert offer.status_code == 201, offer.text
+
+    next_revision = client.post(
+        f"/packages/{package_id}/rfq-revisions",
+        json={
+            "reason": "Owner updated the motor duty.",
+            "requirements": [
+                {"tag": "R-01", "parameter": "Rated power", "required_value": "110 kW"},
+                {"tag": "R-02", "parameter": "Rated voltage", "required_value": "415 V"},
+                {"tag": "R-03", "parameter": "Frequency", "required_value": "50 Hz"},
+                {"tag": "R-04", "parameter": "Rated speed", "required_value": "1480 rpm"},
+            ],
+        },
+    )
+    assert next_revision.status_code == 201, next_revision.text
+    package_after_revision = client.get(
+        f"/packages?project_id={project['id']}"
+    ).json()[0]
+    assert package_after_revision["owner_rfq_locked"] is False
+    assert client.post(
+        f"/packages/{package_id}/offers",
+        json={"vendor_name": "Vendor B"},
+    ).status_code == 409
+
+
+def test_legacy_package_offer_flow_does_not_require_owner_rfq_lock() -> None:
+    organization = client.post("/organizations", json={"name": "Legacy Owner RFQ Org"}).json()
+    project = client.post(
+        "/projects",
+        json={"organization_id": organization["id"], "name": "Existing Flow"},
+    ).json()
+    package = client.post(
+        "/packages",
+        json={
+            "project_id": project["id"],
+            "name": "Legacy Package",
+            "category": "MOTOR",
+            "requirements": [
+                {"tag": "R-01", "parameter": "Rated voltage", "required_value": "415 V"}
+            ],
+        },
+    )
+    assert package.status_code == 201, package.text
+
+    offer = client.post(
+        f"/packages/{package.json()['id']}/offers",
+        json={"vendor_name": "Vendor A"},
+    )
+
+    assert offer.status_code == 201, offer.text
+
+
 def test_superseded_offer_cannot_change_workflow_status() -> None:
     organization = client.post("/organizations", json={"name": "RFQ Workflow Isolation Org"}).json()
     project = client.post(

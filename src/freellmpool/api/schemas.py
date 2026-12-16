@@ -91,6 +91,8 @@ class PackageCreate(BaseModel):
     category: str = Field(min_length=1, max_length=100)
     mode: str = "STANDARD"
     requirements: list[RequirementCreate] = Field(default_factory=list)
+    owner_need: str | None = Field(default=None, min_length=1, max_length=2000)
+    owner_rfq_workflow: bool = False
 
 
 class PackageRead(BaseModel):
@@ -101,6 +103,8 @@ class PackageRead(BaseModel):
     mode: str
     technical_bid_locked: bool
     commercial_evaluation_open: bool
+    owner_rfq_workflow: bool
+    owner_rfq_locked: bool
 
     model_config = {"from_attributes": True}
 
@@ -410,6 +414,9 @@ class RfqResponse(BaseModel):
     category: str
     requirements: list[RequirementCreate]
     instructions: list[str]
+    owner_rfq_workflow: bool
+    owner_rfq_locked: bool
+    missing_template_parameters: list[str]
 
 
 class VendorDocumentPageRead(BaseModel):
