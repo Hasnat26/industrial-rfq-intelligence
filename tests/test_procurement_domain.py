@@ -1,4 +1,4 @@
-from freellmpool.procurement_domain import (
+from industrial_rfq.procurement_domain import (
     CommercialOfferRecord,
     CommercialStatus,
     ProcurementMode,

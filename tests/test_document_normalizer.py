@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from freellmpool.document_normalizer import NormalizedDocument, normalize_document
+from industrial_rfq.document_normalizer import NormalizedDocument, normalize_document
 
 
 def test_markitdown_normalizes_markdown_input(tmp_path: Path) -> None:
@@ -47,7 +47,7 @@ def test_scanned_pdf_uses_ocr_fallback_with_page_provenance(tmp_path: Path, monk
         writer.write(handle)
 
     monkeypatch.setattr(
-        "freellmpool.document_normalizer._ocr_pdf_page",
+        "industrial_rfq.document_normalizer._ocr_pdf_page",
         lambda document, page_number, *, language: "Rated voltage: 415 V",
     )
 
@@ -67,7 +67,7 @@ def test_image_input_uses_ocr_fallback_when_markitdown_is_sparse(
     Image.new("RGB", (20, 20), "white").save(source)
 
     monkeypatch.setattr(
-        "freellmpool.document_normalizer._ocr_image",
+        "industrial_rfq.document_normalizer._ocr_image",
         lambda image, *, language: "Motor power: 75 kW",
     )
 
@@ -81,7 +81,7 @@ def test_image_input_uses_ocr_fallback_when_markitdown_is_sparse(
 def test_empty_normalized_rfq_is_rejected_before_model_call(
     tmp_path: Path, monkeypatch
 ) -> None:
-    from freellmpool.industrial import extract_rfq_documents_with_llm
+    from industrial_rfq.industrial import extract_rfq_documents_with_llm
 
     rfq = tmp_path / "empty-rfq.pdf"
     quote = tmp_path / "quote.pdf"
@@ -96,7 +96,7 @@ def test_empty_normalized_rfq_is_rejected_before_model_call(
             raise AssertionError("the model must not be called for an empty RFQ")
 
     monkeypatch.setattr(
-        "freellmpool.document_normalizer.normalize_document", normalize
+        "industrial_rfq.document_normalizer.normalize_document", normalize
     )
 
     with pytest.raises(ValueError, match="RFQ document is empty"):
@@ -106,7 +106,7 @@ def test_empty_normalized_rfq_is_rejected_before_model_call(
 
 
 def test_markitdown_is_canonical_for_local_rfq_llm_ingestion(tmp_path: Path) -> None:
-    from freellmpool.industrial import extract_rfq_documents_with_llm
+    from industrial_rfq.industrial import extract_rfq_documents_with_llm
 
     rfq = tmp_path / "rfq.md"
     quote = tmp_path / "quote.md"
@@ -239,7 +239,7 @@ def test_pdf_page_parser_failure_is_normalized_and_does_not_leak_parser_text(
             raise RuntimeError("parser sentinel with internal detail")
 
     monkeypatch.setattr(
-        "freellmpool.document_normalizer._markitdown",
+        "industrial_rfq.document_normalizer._markitdown",
         lambda: FailingConverter(),
     )
 

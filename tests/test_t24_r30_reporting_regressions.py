@@ -3,8 +3,8 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from freellmpool.industrial import build_report, load_rfq_input
-from freellmpool.industrial_report import render_engineering_report
+from industrial_rfq.industrial import build_report, load_rfq_input
+from industrial_rfq.industrial_report import render_engineering_report
 
 
 def _unescaped_pipe_cells(line: str) -> int:
@@ -89,7 +89,7 @@ def test_markdown_tables_have_consistent_cells_for_original_fixture() -> None:
 
 
 def test_markdown_cell_escapes_literal_pipes_and_newlines() -> None:
-    from freellmpool.industrial import Requirement, VendorValue, build_report
+    from industrial_rfq.industrial import Requirement, VendorValue, build_report
 
     report = build_report(
         [Requirement("R-01", "Efficiency class", "IE3")],
@@ -136,7 +136,7 @@ def test_sample_verified_deviation_counts_as_one_review_obligation() -> None:
 
 
 def test_technical_matrix_and_evidence_review_are_deduplicated_and_commercial_review_is_counted() -> None:
-    from freellmpool.industrial import CommercialValue, Requirement, VendorValue
+    from industrial_rfq.industrial import CommercialValue, Requirement, VendorValue
 
     report = build_report(
         [Requirement("R-01", "Efficiency class", "IE3")],

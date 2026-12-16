@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from freellmpool.decision_support import build_decision_support
-from freellmpool.industrial import Requirement, VendorValue
+from industrial_rfq.decision_support import build_decision_support
+from industrial_rfq.industrial import Requirement, VendorValue
 
 
 def _requirements() -> tuple[Requirement, ...]:

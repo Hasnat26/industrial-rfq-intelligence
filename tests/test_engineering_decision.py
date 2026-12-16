@@ -1,4 +1,4 @@
-from freellmpool.engineering_decision import build_engineering_decision_summary
+from industrial_rfq.engineering_decision import build_engineering_decision_summary
 
 
 def test_conflict_takes_priority_over_other_review_flags() -> None:
