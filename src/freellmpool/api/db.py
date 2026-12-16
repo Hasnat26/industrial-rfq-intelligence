@@ -137,6 +137,8 @@ class ProcurementPackage(Base):
     mode: Mapped[str] = mapped_column(String(30))
     technical_bid_locked: Mapped[bool] = mapped_column(Boolean, default=False)
     commercial_evaluation_open: Mapped[bool] = mapped_column(Boolean, default=False)
+    owner_rfq_workflow: Mapped[bool] = mapped_column(Boolean, default=False)
+    owner_rfq_locked: Mapped[bool] = mapped_column(Boolean, default=False)
     project: Mapped[Project] = relationship(back_populates="packages")
     requirements: Mapped[list[Requirement]] = relationship(back_populates="package", cascade="all, delete-orphan")
     rfq_revisions: Mapped[list[RfqRevision]] = relationship(

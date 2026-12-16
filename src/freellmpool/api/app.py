@@ -763,6 +763,15 @@ def create_package(
 ) -> ProcurementPackage:
     if payload.mode not in {"STANDARD", "PROJECT_EPC"}:
         raise HTTPException(status_code=422, detail="mode must be STANDARD or PROJECT_EPC")
+    if payload.owner_rfq_workflow:
+        category = get_product_category(payload.category)
+        if category is None or category.key not in {"MOTOR", "VFD"}:
+            raise HTTPException(
+                status_code=422,
+                detail="owner RFQ template workflow currently supports MOTOR and VFD only",
+            )
+        if not payload.owner_need or not payload.owner_need.strip():
+            raise HTTPException(status_code=422, detail="owner_need is required for template RFQs")
     project = db.get(Project, payload.project_id)
     if project is None or not is_member(db, user.id, project.organization_id):
         raise HTTPException(status_code=404, detail="project not found")
@@ -772,6 +781,7 @@ def create_package(
         name=payload.name.strip(),
         category=payload.category.strip(),
         mode=payload.mode,
+        owner_rfq_workflow=payload.owner_rfq_workflow,
     )
     db.add(package)
     db.flush()
@@ -780,7 +790,7 @@ def create_package(
         package_id=package.id,
         revision="R1",
         status="CURRENT",
-        reason="Initial RFQ baseline",
+        reason=payload.owner_need.strip() if payload.owner_need else "Initial RFQ baseline",
         created_by_user_id=user.id,
     )
     db.add(rfq_revision)
@@ -878,6 +888,7 @@ def create_rfq_revision(
             )
         )
     package.current_rfq_revision_id = revision.id
+    package.owner_rfq_locked = False
     for offer in previous_active_offers:
         old_status = offer.technical_status
         offer.technical_status = "SUPERSEDED"
@@ -912,6 +923,57 @@ def create_rfq_revision(
     return revision
 
 
+@app.post("/packages/{package_id}/owner-rfq-lock", response_model=PackageRead)
+def lock_owner_rfq(
+    package_id: int,
+    user: User = Depends(get_current_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> ProcurementPackage:
+    """Lock a reviewed template-based owner RFQ before vendor offers are accepted."""
+    package = db.get(ProcurementPackage, package_id)
+    if package is None or not is_member(db, user.id, package.project.organization_id):
+        raise HTTPException(status_code=404, detail="package not found")
+    if not package.owner_rfq_workflow:
+        raise HTTPException(status_code=409, detail="owner RFQ template workflow is not enabled")
+    if package.owner_rfq_locked:
+        raise HTTPException(status_code=409, detail="owner RFQ is already locked")
+    _require_technical_stage_open(package)
+    category = get_product_category(package.category)
+    if category is None:
+        raise HTTPException(status_code=409, detail="owner RFQ template is no longer available")
+    current_revision = db.get(RfqRevision, package.current_rfq_revision_id)
+    if current_revision is None or current_revision.package_id != package.id:
+        raise HTTPException(status_code=409, detail="current RFQ revision is not available")
+    requirement_parameters = {
+        item.parameter.casefold().strip()
+        for item in package.requirements
+        if item.rfq_revision_id == current_revision.id and item.required_value.strip()
+    }
+    missing = [
+        item.label
+        for item in category.parameters
+        if item.mandatory and item.label.casefold().strip() not in requirement_parameters
+    ]
+    if missing:
+        raise HTTPException(
+            status_code=409,
+            detail=f"mandatory template parameters are missing: {', '.join(missing)}",
+        )
+    package.owner_rfq_locked = True
+    _audit(
+        db,
+        package,
+        user,
+        "OWNER_RFQ_LOCKED",
+        from_status="DRAFT",
+        to_status=current_revision.revision,
+        note="Owner engineer locked the template-based RFQ revision.",
+    )
+    db.commit()
+    db.refresh(package)
+    return package
+
+
 @app.get("/packages/{package_id}/rfq", response_model=RfqResponse)
 def generate_rfq(
     package_id: int,
@@ -932,6 +994,21 @@ def generate_rfq(
         for item in package.requirements
         if item.rfq_revision_id == package.current_rfq_revision_id
     ]
+    category_template = get_product_category(package.category)
+    requirement_parameters = {
+        item.parameter.casefold().strip()
+        for item in requirements
+        if item.required_value.strip()
+    }
+    missing_template_parameters = (
+        [
+            item.label
+            for item in category_template.parameters
+            if item.mandatory and item.label.casefold().strip() not in requirement_parameters
+        ]
+        if package.owner_rfq_workflow and category_template is not None
+        else []
+    )
     instructions = [
         "Return a line-by-line technical offer against each requirement.",
         "State deviations and exclusions explicitly; do not leave them implicit.",
@@ -939,6 +1016,10 @@ def generate_rfq(
         "Commercial data must identify currency, price basis, lead time, warranty and payment terms.",
         "Quote references and document/page evidence should be preserved where available.",
     ]
+    if package.owner_rfq_workflow:
+        instructions.append(
+            "This RFQ must not be sent to vendors until the owner engineer locks it."
+        )
     return RfqResponse(
         package_id=package.id,
         title=f"RFQ - {package.name}",
@@ -946,6 +1027,9 @@ def generate_rfq(
         category=package.category,
         requirements=requirements,
         instructions=instructions,
+        owner_rfq_workflow=package.owner_rfq_workflow,
+        owner_rfq_locked=package.owner_rfq_locked,
+        missing_template_parameters=missing_template_parameters,
     )
 
 
@@ -960,6 +1044,8 @@ def add_offer(
     if package is None or not is_member(db, user.id, package.project.organization_id):
         raise HTTPException(status_code=404, detail="package not found")
     _require_technical_stage_open(package)
+    if package.owner_rfq_workflow and not package.owner_rfq_locked:
+        raise HTTPException(status_code=409, detail="owner must lock the RFQ before vendors can submit offers")
     enforce_limit(db, package.project.organization_id, "vendor_offers")
     vendor_name = payload.vendor_name.strip()
     technical_revision = payload.technical_revision.strip()
@@ -1074,6 +1160,8 @@ async def batch_ingest_quotations(
     if package is None or not is_member(db, user.id, package.project.organization_id):
         raise HTTPException(status_code=404, detail="package not found")
     _require_technical_stage_open(package)
+    if package.owner_rfq_workflow and not package.owner_rfq_locked:
+        raise HTTPException(status_code=409, detail="owner must lock the RFQ before vendors can submit offers")
     try:
         parsed_entries = json.loads(entries)
         batch: list[QuotationBatchEntry] = [
