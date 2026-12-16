@@ -36,7 +36,7 @@ The tool is organised as four stages. Each stage can be started on its own: a us
 | 1. RFQ | Plant owner | A plant need, e.g. a 300 TPD cement mill line, or requirement lines | A reviewed, locked RFQ | Partial |
 | 2. Clarifications | Vendor | The customer's RFQ | The list of information still needed before an offer can be made | First version (CLI) |
 | 3. Offers | Vendor | Full requirements, or a locked technical offer | A technical offer, or a commercial offer built on the locked technical offer | Planned |
-| 4. Comparison | Plant owner | Technical and commercial offers from several vendors | A weighted comparison statement with an L1 / L2 / L3 ranking | Working (ranking labels planned) |
+| 4. Comparison | Plant owner | Technical and commercial offers from several vendors | A weighted comparison statement with an L1 / L2 / L3 ranking | Working |
 
 ### Stage 1: owner requirement to RFQ
 
@@ -76,7 +76,7 @@ Add `--llm` to `clarify` for AI ambiguity suggestions (needs the `INDUSTRIAL_RFQ
 - **Output:** a technical compliance matrix (`COMPLIANT`, `DEVIATION`, `UNVERIFIED`), owner clarification requests for gaps, a commercial comparison, a weighted technical/commercial score (70/30 by default, configurable), an evidence register and an engineering report.
 - **Approval:** results end at `READY_FOR_HUMAN_SELECTION`; the tool never selects a vendor.
 - **Available today:** all of the above; the file-based CLI runs this stage on its own (see [Example](#example)).
-- **Planned:** explicit L1 / L2 / L3 ranking labels in the comparison statement.
+- **Ranking:** every vendor gets a weighted rank (1, 2, 3, ... by integrated score) and a price order label (L1 = lowest quoted price, then L2, L3, ...). Equal values share a rank or label. A vendor gets no L-label when its price is missing or prices are not in one currency, and the reason is shown. Both are decision support only.
 - **Code:** `src/industrial_rfq/stage4_evaluation/`.
 
 See the [Product Vision](docs/PRODUCT_VISION.md) for users, approval gates and roadmap.

@@ -21,6 +21,9 @@ class IntegratedVendorPayload(TypedDict):
     currency: str
     lead_time_weeks: float | None
     warranty_months: float | None
+    weighted_rank: int
+    price_rank: str | None
+    price_rank_note: str
 
 
 class IntegratedEvaluationPayload(TypedDict):
@@ -74,6 +77,45 @@ def _commercial_score(
 
     factors.append(100.0 if item.payment_terms.strip() else 0.0)
     return round(sum(factors) / len(factors), 2)
+
+
+def _assign_ranks(profiles: list[IntegratedVendorPayload], currency_comparable: bool) -> None:
+    """Add the weighted rank (1, 2, 3, ...) and the price order (L1, L2, L3, ...).
+
+    Both are decision support only. Equal scores share a weighted rank and equal
+    quoted prices share an L-label. Every vendor with a comparable quoted price gets
+    an L-label, whatever its technical or commercial gate.
+    """
+    previous_score: float | None = None
+    rank = 0
+    for position, profile in enumerate(profiles, start=1):
+        if previous_score is None or profile["integrated_score"] != previous_score:
+            rank = position
+            previous_score = profile["integrated_score"]
+        profile["weighted_rank"] = rank
+
+    priced = sorted(
+        (p for p in profiles if currency_comparable and p["price"] is not None and p["currency"]),
+        key=lambda p: (p["price"] or 0.0, p["vendor"].casefold()),
+    )
+    previous_price: float | None = None
+    label = 0
+    for position, profile in enumerate(priced, start=1):
+        if previous_price is None or profile["price"] != previous_price:
+            label = position
+            previous_price = profile["price"]
+        profile["price_rank"] = f"L{label}"
+        profile["price_rank_note"] = "Ordered by quoted price, lowest first."
+
+    for profile in profiles:
+        if profile["price_rank"] is not None:
+            continue
+        if not currency_comparable:
+            profile["price_rank_note"] = "No L-label: quoted prices are not in one currency."
+        elif profile["price"] is None:
+            profile["price_rank_note"] = "No L-label: quoted price is missing."
+        else:
+            profile["price_rank_note"] = "No L-label: currency is missing."
 
 
 def build_integrated_evaluation(
@@ -154,10 +196,14 @@ def build_integrated_evaluation(
                 "currency": commercial_item.currency,
                 "lead_time_weeks": commercial_item.lead_time_weeks,
                 "warranty_months": commercial_item.warranty_months,
+                "weighted_rank": 0,
+                "price_rank": None,
+                "price_rank_note": "",
             }
         )
 
     profiles.sort(key=lambda item: (-item["integrated_score"], item["vendor"].casefold()))
+    _assign_ranks(profiles, currency_comparable)
     if not profiles:
         status = "INSUFFICIENT_VENDOR_DATA"
         decision_note = "No vendor profile is available for integrated evaluation."
@@ -193,6 +239,9 @@ def build_integrated_evaluation(
                 "commercial": commercial_weight,
             },
             "control": "Commercial scores are not compared across currencies.",
+            "weighted_rank": "1, 2, 3, ... by integrated_score, highest first; equal scores share a rank",
+            "price_rank": "L1, L2, L3, ... by quoted price, lowest first; equal prices share a label; no label without a comparable price",
+            "ranking_note": "Ranks and L-labels are decision support only; no supplier is selected automatically.",
         },
         "decision_note": decision_note,
         "vendor_profiles": profiles,

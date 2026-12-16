@@ -12,6 +12,9 @@ All notable changes to this project are documented here. The format is based on
   tied to its RFQ line; `clarify-approve` marks reviewed items approved and
   drafts the buyer email from approved items only.
 - `DCS` (DCS / automation system) product category.
+- Stage 4 ranking: each vendor in the integrated evaluation now has a weighted
+  rank (1, 2, 3, ...) and a price order label (L1, L2, L3, ...), shown in the
+  API, the engineering report and the web app.
 
 ### Changed
 - Product code now lives in one `industrial_rfq` package, organised by the four

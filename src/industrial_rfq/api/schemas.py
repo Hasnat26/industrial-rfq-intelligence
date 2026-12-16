@@ -312,6 +312,9 @@ class IntegratedVendorEvaluationRead(BaseModel):
     currency: str
     lead_time_weeks: float | None
     warranty_months: float | None
+    weighted_rank: int
+    price_rank: str | None
+    price_rank_note: str
 
 
 class IntegratedEvaluationResponse(BaseModel):
