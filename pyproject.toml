@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling==1.32.0"]
+requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -51,7 +51,7 @@ dependencies = [
     "psycopg[binary]>=3.2,<4",
     "uvicorn>=0.30",
     "python-multipart>=0.0.20",
-    "markitdown[pdf,docx,pptx,xlsx]==0.1.8",
+    "markitdown[pdf,docx,pptx,xlsx]==0.1.10",
     "Pillow>=10.0",
     "PyMuPDF>=1.24",
     "pytesseract>=0.3.13",
@@ -64,7 +64,7 @@ Issues = "https://github.com/Hasnat26/industrial-rfq-intelligence/issues"
 
 [project.optional-dependencies]
 documents = [
-    "markitdown==0.1.8",
+    "markitdown==0.1.10",
 ]
 ocr = [
     "Pillow>=10.0",
@@ -83,7 +83,7 @@ dev = [
 security = [
     "bandit==1.9.4",
     "pip-audit==2.10.1",
-    "zizmor==1.29.0",
+    "zizmor==1.33.1",
 ]
 
 [project.scripts]
