@@ -72,12 +72,12 @@ def render_engineering_report(report: dict[str, Any], title: str = "Industrial R
             f"- Evaluation status: **{integrated['status']}**",
             f"- Decision note: {integrated['decision_note']}",
             "",
-            "| Vendor | Technical | Commercial | Integrated | Technical gate | Commercial gate | Disposition | Price | Currency | Lead time | Warranty |",
-            "|---|---:|---:|---:|---|---|---|---:|---|---:|---:|",
+            "| Rank | Price order | Vendor | Technical | Commercial | Integrated | Technical gate | Commercial gate | Disposition | Price | Currency | Lead time | Warranty |",
+            "|---:|---|---|---:|---:|---:|---|---|---|---:|---|---:|---:|",
         ]
         for row in integrated["vendor_profiles"]:
             lines.append(
-                "| " + " | ".join(_escape_markdown_cell(value) for value in [row["vendor"], f"{row['technical_score']:.2f}", f"{row['commercial_score']:.2f}", f"{row['integrated_score']:.2f}", row["technical_gate"], row["commercial_gate"], row["disposition"], row["price"] if row["price"] is not None else "MISSING", row["currency"] or "MISSING", row["lead_time_weeks"] if row["lead_time_weeks"] is not None else "MISSING", row["warranty_months"] if row["warranty_months"] is not None else "MISSING"]) + " |"
+                "| " + " | ".join(_escape_markdown_cell(value) for value in [row.get("weighted_rank", ""), row.get("price_rank") or "-", row["vendor"], f"{row['technical_score']:.2f}", f"{row['commercial_score']:.2f}", f"{row['integrated_score']:.2f}", row["technical_gate"], row["commercial_gate"], row["disposition"], row["price"] if row["price"] is not None else "MISSING", row["currency"] or "MISSING", row["lead_time_weeks"] if row["lead_time_weeks"] is not None else "MISSING", row["warranty_months"] if row["warranty_months"] is not None else "MISSING"]) + " |"
             )
         if integrated["review_actions"]:
             lines += ["", "### Integrated evaluation review actions", ""]
