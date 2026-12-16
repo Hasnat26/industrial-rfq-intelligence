@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from industrial_rfq.industrial import Requirement, VendorValue, build_matrix
+from industrial_rfq.shared.industrial import Requirement, VendorValue, build_matrix
 
 
 @dataclass(frozen=True)

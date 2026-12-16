@@ -991,7 +991,7 @@ def extract_rfq_documents_with_llm(
         raise ValueError("use_markdown and use_ocr cannot be enabled together")
 
     if use_markdown:
-        from .document_normalizer import normalize_document
+        from industrial_rfq.shared.document_normalizer import normalize_document
 
         rfq_normalized = normalize_document(rfq_document)
         rfq_markdown = rfq_normalized.markdown.strip()

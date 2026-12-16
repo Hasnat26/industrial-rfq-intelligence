@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from industrial_rfq.api import ratelimit
 from industrial_rfq.api.auth import authenticate, get_current_user, is_member, issue_session
-from industrial_rfq.api.commercial import enforce_limit
+from industrial_rfq.platform.commercial import enforce_limit
 from industrial_rfq.api.db import (
     Organization,
     OrganizationMembership,
@@ -101,9 +101,9 @@ from industrial_rfq.api.schemas import (
 )
 from industrial_rfq.api.security import hash_password
 from industrial_rfq.api.web import web_app
-from industrial_rfq.decision_support import build_decision_support
-from industrial_rfq.engineering_decision import build_engineering_decision_summary
-from industrial_rfq.industrial import (
+from industrial_rfq.stage4_evaluation.decision_support import build_decision_support
+from industrial_rfq.stage4_evaluation.engineering_decision import build_engineering_decision_summary
+from industrial_rfq.shared.industrial import (
     ClaimStatus,
     CommercialValue,
     DocumentPage,
@@ -117,12 +117,12 @@ from industrial_rfq.industrial import (
     extract_claim_candidates,
     extract_document_pages,
 )
-from industrial_rfq.industrial import Requirement as EngineRequirement
-from industrial_rfq.industrial_report import render_engineering_report
-from industrial_rfq.integrated_evaluation import build_integrated_evaluation
-from industrial_rfq.product_categories import get_product_category, list_product_categories
-from industrial_rfq.technical_clarification import build_technical_clarification_package
-from industrial_rfq.technical_comparison import compare_technical_requirements
+from industrial_rfq.shared.industrial import Requirement as EngineRequirement
+from industrial_rfq.stage4_evaluation.industrial_report import render_engineering_report
+from industrial_rfq.stage4_evaluation.integrated_evaluation import build_integrated_evaluation
+from industrial_rfq.stage1_rfq.product_categories import get_product_category, list_product_categories
+from industrial_rfq.stage4_evaluation.technical_clarification import build_technical_clarification_package
+from industrial_rfq.stage4_evaluation.technical_comparison import compare_technical_requirements
 
 MAX_DOCUMENT_BYTES = 10 * 1024 * 1024
 DOCUMENT_CHUNK_BYTES = 1024 * 1024

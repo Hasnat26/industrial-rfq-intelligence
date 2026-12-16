@@ -637,7 +637,7 @@ def test_reconciliation_health_reports_latest_completed_run(monkeypatch) -> None
 
 def test_scheduler_safe_reconciliation_runner_records_completion() -> None:
     from industrial_rfq.api.db import CommercialReconciliationRun, SessionLocal
-    from industrial_rfq.api.reconciliation import run_commercial_reconciliation
+    from industrial_rfq.platform.reconciliation import run_commercial_reconciliation
 
     client.post("/organizations", json={"name": "Scheduler Runner Org"})
     db = SessionLocal()
@@ -848,9 +848,9 @@ def test_reconciliation_initial_flush_failure_is_sanitized(
     from fastapi import HTTPException
 
     from industrial_rfq.api.db import CommercialReconciliationRun
-    from industrial_rfq.api.reconciliation import run_commercial_reconciliation
+    from industrial_rfq.platform.reconciliation import run_commercial_reconciliation
 
-    caplog.set_level(logging.ERROR, logger="industrial_rfq.api.reconciliation")
+    caplog.set_level(logging.ERROR, logger="industrial_rfq.platform.reconciliation")
     db = FailingReconciliationSession(fail_initial_flush=True)
 
     with pytest.raises(HTTPException) as exc_info:
@@ -877,9 +877,9 @@ def test_reconciliation_operation_failure_persists_only_safe_error_type(
     from fastapi import HTTPException
 
     from industrial_rfq.api.db import CommercialReconciliationRun
-    from industrial_rfq.api.reconciliation import run_commercial_reconciliation
+    from industrial_rfq.platform.reconciliation import run_commercial_reconciliation
 
-    caplog.set_level(logging.ERROR, logger="industrial_rfq.api.reconciliation")
+    caplog.set_level(logging.ERROR, logger="industrial_rfq.platform.reconciliation")
     db = FailingReconciliationSession()
 
     with pytest.raises(HTTPException) as exc_info:
@@ -906,9 +906,9 @@ def test_reconciliation_failure_record_commit_failure_is_sanitized(
     from fastapi import HTTPException
 
     from industrial_rfq.api.db import CommercialReconciliationRun
-    from industrial_rfq.api.reconciliation import run_commercial_reconciliation
+    from industrial_rfq.platform.reconciliation import run_commercial_reconciliation
 
-    caplog.set_level(logging.ERROR, logger="industrial_rfq.api.reconciliation")
+    caplog.set_level(logging.ERROR, logger="industrial_rfq.platform.reconciliation")
     db = FailingReconciliationSession(fail_failure_commit=True)
 
     with pytest.raises(HTTPException) as exc_info:
@@ -934,9 +934,9 @@ def test_reconciliation_rollback_failure_is_sanitized(
     from fastapi import HTTPException
 
     from industrial_rfq.api.db import CommercialReconciliationRun
-    from industrial_rfq.api.reconciliation import run_commercial_reconciliation
+    from industrial_rfq.platform.reconciliation import run_commercial_reconciliation
 
-    caplog.set_level(logging.ERROR, logger="industrial_rfq.api.reconciliation")
+    caplog.set_level(logging.ERROR, logger="industrial_rfq.platform.reconciliation")
     db = FailingReconciliationSession(fail_rollback=True)
 
     with pytest.raises(HTTPException) as exc_info:
@@ -962,9 +962,9 @@ def test_reconciliation_cleanup_rollback_failure_is_sanitized(
 
     from fastapi import HTTPException
 
-    from industrial_rfq.api.reconciliation import run_commercial_reconciliation
+    from industrial_rfq.platform.reconciliation import run_commercial_reconciliation
 
-    caplog.set_level(logging.ERROR, logger="industrial_rfq.api.reconciliation")
+    caplog.set_level(logging.ERROR, logger="industrial_rfq.platform.reconciliation")
     db = FailingReconciliationSession(
         fail_failure_commit=True,
         fail_rollback=True,

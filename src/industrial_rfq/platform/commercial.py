@@ -19,7 +19,7 @@ from industrial_rfq.api.db import (
     User,
     get_db,
 )
-from industrial_rfq.api.reconciliation import (
+from industrial_rfq.platform.reconciliation import (
     _as_utc,
     rollover_if_expired,
     run_commercial_reconciliation,

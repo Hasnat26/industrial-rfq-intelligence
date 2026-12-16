@@ -16,7 +16,7 @@ from industrial_rfq.api.db import (
     get_db,
 )
 from industrial_rfq.api.schemas import LifecycleEventCreate, LifecycleEventRead
-from industrial_rfq.procurement_domain import LifecycleEventType
+from industrial_rfq.shared.procurement_domain import LifecycleEventType
 
 router = APIRouter(tags=["lifecycle"])
 

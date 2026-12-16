@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal, TypedDict
 
-from industrial_rfq.industrial import Requirement, VendorValue, build_matrix
+from industrial_rfq.shared.industrial import Requirement, VendorValue, build_matrix
 
 RequirementOutcome = Literal["COMPLIANT", "DEVIATION", "UNVERIFIED"]
 

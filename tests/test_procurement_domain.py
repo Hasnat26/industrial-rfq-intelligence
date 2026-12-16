@@ -1,4 +1,4 @@
-from industrial_rfq.procurement_domain import (
+from industrial_rfq.shared.procurement_domain import (
     CommercialOfferRecord,
     CommercialStatus,
     ProcurementMode,

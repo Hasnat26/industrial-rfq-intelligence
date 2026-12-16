@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from .industrial import (
+from industrial_rfq.shared.industrial import (
     CommercialValue,
     EvidenceProvenance,
     Requirement,
