@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 
-from freellmpool.industrial import build_report, render_report, write_report
+from industrial_rfq.shared.industrial import build_report, render_report, write_report
 
 
 def main() -> None:

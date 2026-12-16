@@ -21,14 +21,14 @@ import sys
 
 from sqlalchemy import select
 
-from freellmpool.api.db import (
+from industrial_rfq.api.db import (
     Organization,
     OrganizationMembership,
     SessionLocal,
     User,
     init_db,
 )
-from freellmpool.api.security import hash_password
+from industrial_rfq.api.security import hash_password
 
 
 def main() -> int:
