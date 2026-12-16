@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-labelledby="title description">
+  <title id="title">Industrial RFQ Intelligence workflow</title>
+  <desc id="description">A workflow from RFQ and vendor documents through evidence extraction, deterministic comparison, and engineer review.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1628"/>
+      <stop offset="1" stop-color="#122b43"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#61dfc1"/>
+      <stop offset="1" stop-color="#84b7ff"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-30%" width="140%" height="170%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#020711" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <rect width="1280" height="420" rx="28" fill="url(#background)"/>
+  <circle cx="1090" cy="50" r="220" fill="#47d8b5" opacity=".06"/>
+  <circle cx="1210" cy="330" r="180" fill="#73aaff" opacity=".06"/>
+  <text x="64" y="72" fill="#70e3c7" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="3">INDUSTRIAL PROCUREMENT · EVIDENCE FIRST</text>
+  <text x="64" y="132" fill="#f3f7ff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="38" font-weight="750">From RFQ documents to</text>
+  <text x="64" y="181" fill="url(#accent)" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="38" font-weight="750">evidence-backed engineering reviews.</text>
+  <text x="64" y="218" fill="#adbed2" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17">AI extracts what is stated. Deterministic rules compare. Engineers decide.</text>
+
+  <g filter="url(#shadow)">
+    <rect x="64" y="257" width="250" height="93" rx="15" fill="#14263a" stroke="#36506b"/>
+    <rect x="347" y="257" width="250" height="93" rx="15" fill="#14263a" stroke="#36506b"/>
+    <rect x="630" y="257" width="250" height="93" rx="15" fill="#14263a" stroke="#36506b"/>
+    <rect x="913" y="257" width="303" height="93" rx="15" fill="#14263a" stroke="#61dfc1" stroke-opacity=".7"/>
+  </g>
+  <g font-family="Inter,Segoe UI,Arial,sans-serif">
+    <text x="88" y="290" fill="#70e3c7" font-size="12" font-weight="700" letter-spacing="1.5">01 · INPUT</text>
+    <text x="88" y="324" fill="#f3f7ff" font-size="19" font-weight="650">RFQ + vendor offers</text>
+    <text x="371" y="290" fill="#70e3c7" font-size="12" font-weight="700" letter-spacing="1.5">02 · EXTRACT</text>
+    <text x="371" y="324" fill="#f3f7ff" font-size="19" font-weight="650">Claims + source evidence</text>
+    <text x="654" y="290" fill="#70e3c7" font-size="12" font-weight="700" letter-spacing="1.5">03 · COMPARE</text>
+    <text x="654" y="324" fill="#f3f7ff" font-size="19" font-weight="650">Rules + deviations</text>
+    <text x="937" y="290" fill="#70e3c7" font-size="12" font-weight="700" letter-spacing="1.5">04 · REVIEW</text>
+    <text x="937" y="324" fill="#f3f7ff" font-size="19" font-weight="650">Engineer decision</text>
+  </g>
+  <g fill="none" stroke="#78cdbd" stroke-width="2">
+    <path d="M317 304h22"/>
+    <path d="m333 298 7 6-7 6"/>
+    <path d="M600 304h22"/>
+    <path d="m616 298 7 6-7 6"/>
+    <path d="M883 304h22"/>
+    <path d="m899 298 7 6-7 6"/>
+  </g>
+</svg>

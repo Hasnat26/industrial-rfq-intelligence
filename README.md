@@ -1,6 +1,16 @@
 # Industrial RFQ Intelligence
 
 <p align="center">
+  <img src="docs/industrial-rfq-banner.svg" alt="Industrial RFQ Intelligence: from RFQ and vendor offers through evidence extraction and deterministic comparison to engineer review" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/Hasnat26/industrial-rfq-intelligence/actions/workflows/ci.yml"><img src="https://github.com/Hasnat26/industrial-rfq-intelligence/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/License-MIT-61dfc1" alt="MIT License">
+</p>
+
+<p align="center">
   <strong>Evidence-first technical and commercial review for industrial procurement.</strong><br>
   Turn RFQs and vendor quotations into traceable engineering reviews—with deterministic compliance logic and engineers in control.
 </p>
@@ -14,9 +24,9 @@
 
 > **SaaS transition:** The evidence-aware engineering core is being extended into a project-aware industrial procurement platform. See the [product architecture](docs/SAAS_PRODUCT_ARCHITECTURE.md), [data model](docs/SAAS_DATA_MODEL.md), and [implementation roadmap](docs/SAAS_IMPLEMENTATION_ROADMAP.md).
 
-| Extract | Compare | Trace | Decide |
+| **EXTRACT** | **COMPARE** | **TRACE** | **DECIDE** |
 |:--|:--|:--|:--|
-| Structure RFQs and quotations with grounded LLM assistance. | Apply deterministic technical rules and surface deviations. | Keep every important claim connected to its source evidence. | Give engineers review actions; never make autonomous award decisions. |
+| Structure RFQs and quotations with grounded LLM assistance. | Apply deterministic technical rules and surface deviations. | Keep important claims connected to their source evidence. | Give engineers review actions; never make autonomous award decisions. |
 
 Industrial RFQ Intelligence is a Python-based engineering decision-support workflow combining document extraction, LLM-assisted structured reading, deterministic compliance logic, and evidence traceability.
 
