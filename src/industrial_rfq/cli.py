@@ -118,6 +118,59 @@ def cmd_industrial_document(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_clarify(args: argparse.Namespace) -> int:
+    """Stage 2: list what the vendor still needs to know from an RFQ."""
+    from .stage2_clarification.clarify import (
+        ai_ambiguities,
+        build_clarification_report,
+        read_rfq_text,
+        write_outputs,
+    )
+
+    try:
+        text = read_rfq_text(args.rfq_file)
+        ai_items: list[dict[str, object]] = []
+        if args.llm:
+            from .shared.llm_client import LLMClient
+
+            ai_items = ai_ambiguities(LLMClient.from_env().ask, text)
+        report = build_clarification_report(
+            text,
+            category=args.category,
+            rfq_source=Path(args.rfq_file).name,
+            ai_items=ai_items,
+        )
+    except (ValueError, OSError, RuntimeError) as exc:
+        print(f"{PROG} clarify: {exc}", file=sys.stderr)
+        return 2
+    written = write_outputs(report, args.out_dir)
+    blocking = sum(item.blocking for item in report.items)
+    print(f"{len(report.items)} clarification items ({blocking} blocking), all drafts")
+    for path in written:
+        print(f"wrote {path}")
+    print("Review the list, then approve items with: clarify-approve <json> --approve C01,C02")
+    return 0
+
+
+def cmd_clarify_approve(args: argparse.Namespace) -> int:
+    """Stage 2: mark reviewed items approved and draft the buyer email."""
+    from .stage2_clarification.clarify import approve_items, report_from_dict, write_outputs
+
+    source = Path(args.report_json)
+    try:
+        payload = json.loads(source.read_text(encoding="utf-8"))
+        report = approve_items(report_from_dict(payload), args.approve.split(","))
+    except (ValueError, OSError, TypeError) as exc:
+        print(f"{PROG} clarify-approve: {exc}", file=sys.stderr)
+        return 2
+    if not any(item.approved for item in report.items):
+        print(f"{PROG} clarify-approve: no items approved", file=sys.stderr)
+        return 2
+    for path in write_outputs(report, args.out_dir or source.parent):
+        print(f"wrote {path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog=PROG,
@@ -159,6 +212,27 @@ def build_parser() -> argparse.ArgumentParser:
     p_document.add_argument("--ocr-min-text-chars", type=int, default=20, help="minimum native text length before OCR fallback is skipped")
     p_document.add_argument("--no-ocr-fallback", action="store_true", help="disable automatic Tesseract fallback for scanned PDFs and images")
     p_document.set_defaults(func=cmd_industrial_document, legacy_pages=False)
+
+    p_clarify = sub.add_parser(
+        "clarify",
+        help="stage 2: list the information a vendor still needs from an RFQ",
+    )
+    p_clarify.add_argument("rfq_file", help="customer RFQ (TXT, Markdown, PDF, DOCX, ...)")
+    p_clarify.add_argument("--category", help="product category key, e.g. MOTOR, VFD, DCS")
+    p_clarify.add_argument(
+        "--llm", action="store_true", help="add unverified AI ambiguity suggestions via the LLM"
+    )
+    p_clarify.add_argument("--out-dir", default="clarification", help="output folder")
+    p_clarify.set_defaults(func=cmd_clarify)
+
+    p_approve = sub.add_parser(
+        "clarify-approve",
+        help="stage 2: approve reviewed clarification items and draft the buyer email",
+    )
+    p_approve.add_argument("report_json", help="clarifications.json written by clarify")
+    p_approve.add_argument("--approve", required=True, help="item ids, e.g. C01,C03, or all")
+    p_approve.add_argument("--out-dir", help="output folder (default: next to the JSON)")
+    p_approve.set_defaults(func=cmd_clarify_approve)
     return parser
 
 
