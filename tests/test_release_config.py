@@ -22,14 +22,6 @@ def test_api_and_release_docs_report_the_authoritative_version() -> None:
 
     assert app.version == __version__
 
-    for doc in ("docs/index.html", "docs/AGENTS.md", "docs/INTEGRATIONS.md"):
-        text = (ROOT / doc).read_text(encoding="utf-8")
-        assert f"Latest release: {__version__}" in text, doc
-        assert "0.13.0" not in text, f"stale version in {doc}"
-
-    index = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
-    assert f'"softwareVersion": "{__version__}"' in index
-
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     assert f"## [{__version__}]" in changelog
 

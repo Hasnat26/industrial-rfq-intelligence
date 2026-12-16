@@ -79,7 +79,7 @@ The intended roadmap is:
 3. **Complete owner-side CS:** Turn the existing limited score primitives into the complete weighted comparison statement and vendor/price ranking workflow, with human review gates.
 4. **Expand to plant lines:** Extend from the motors/VFD equipment family to engineer-reviewed templates and lifecycle workflows for full plant projects, such as a cement mill line.
 
-The Python package still contains code inherited from the upstream `freellmpool` LLM gateway. Separating that legacy gateway implementation from the industrial procurement product is known technical debt; it is not part of the product's user-facing purpose.
+The code is organised by these four stages in the `industrial_rfq` Python package. The legacy LLM gateway code inherited from the original fork was removed in December 2026.
 
 ## Out of scope
 

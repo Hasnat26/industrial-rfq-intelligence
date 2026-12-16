@@ -38,7 +38,7 @@ A `/health` or `/ready` success proves neither authentication nor tenant isolati
 
 ## 3. Current implementation contract to test
 
-The following paths and limits are present in `src/freellmpool/api/app.py`, `src/freellmpool/api/auth.py`, and `src/freellmpool/api/schemas.py` on the reviewed main revision. Re-check against the owner-confirmed deployed revision before running the plan.
+The following paths and limits are present in `src/industrial_rfq/api/app.py`, `src/industrial_rfq/api/auth.py`, and `src/industrial_rfq/api/schemas.py` on the reviewed main revision. Re-check against the owner-confirmed deployed revision before running the plan.
 
 - Authentication: `POST /auth/login` returns a bearer access token; authenticated routes use `Authorization: Bearer <token>`. `GET /auth/me` returns the current user and organization memberships. Unauthenticated protected requests return HTTP 401 with `WWW-Authenticate: Bearer`.
 - Tenant setup: `POST /organizations`, `POST /projects`, and `POST /packages`. Project creation verifies membership in the supplied organization. Package creation verifies membership in the project's organization and creates initial RFQ revision R1 from the supplied requirements.

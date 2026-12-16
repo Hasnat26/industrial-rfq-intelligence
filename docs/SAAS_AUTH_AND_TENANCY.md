@@ -102,7 +102,7 @@ All tenant-owned objects are addressed through the same guard:
 `db.get(<Entity>, id)` followed by
 `is_member(db, user.id, <entity>.org-chain .organization_id)` → `404` on none.
 Completed full sweep (2026-10-15, P4-AUTH-03 audit of every path-parameter
-endpoint in `src/freellmpool/api/app.py`):
+endpoint in `src/industrial_rfq/api/app.py`):
 
 | Guard chain | Endpoints |
 | --- | --- |
@@ -137,7 +137,7 @@ variable are migrated with the same commands.
 # apply all pending migrations
 alembic upgrade head
 
-# create a new revision after editing src/freellmpool/api/db.py
+# create a new revision after editing src/industrial_rfq/api/db.py
 alembic revision --autogenerate -m "describe the change"
 
 # adopt an existing development database created before Alembic
@@ -198,8 +198,8 @@ Run everything:
 ```bash
 pytest                 # full CI test scope
 ruff check .
-mypy --follow-imports=skip src/freellmpool/industrial.py src/freellmpool/industrial_report.py
-mypy src/freellmpool/api src/freellmpool/procurement_domain.py
+mypy --follow-imports=skip src/industrial_rfq/shared/industrial.py src/industrial_rfq/stage4_evaluation/industrial_report.py
+mypy src/industrial_rfq/api src/industrial_rfq/shared/procurement_domain.py
 ```
 
 ## Abuse controls (session lifecycle, rate limiting)

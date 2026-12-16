@@ -13,8 +13,4 @@ labels: ["docs"]
 
 ## Source of truth
 
-Link the code path, provider docs, or command output that proves the change.
-
-## Notes
-
-Keep provider count/model count edits aligned with `scripts/check-counts`.
+Link the code path or command output that proves the change.

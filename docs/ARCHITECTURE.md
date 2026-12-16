@@ -51,6 +51,6 @@ The report exposes technical compliance, commercial comparison, evidence referen
 
 ## Compatibility boundary
 
-The repository retains the `freellmpool` Python package namespace because the original implementation contains a broad internal API surface. This is an implementation compatibility boundary, not the public product identity.
+All product code lives in the `industrial_rfq` Python package. The legacy `freellmpool` gateway code inherited from the original fork was removed in December 2026.
 
 New Industrial RFQ functionality should be added under the industrial modules and should not introduce new dependencies on legacy gateway behavior unless technically necessary.

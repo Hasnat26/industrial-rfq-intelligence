@@ -125,8 +125,6 @@ industrial-rfq-intelligence industrial-rfq \
   --json
 ~~~
 
-The command-line entry point still runs through the legacy `freellmpool` CLI module while the package is being separated from the original gateway code; the engine itself lives in the `industrial_rfq` package.
-
 ## LLM-assisted extraction
 
 Raw RFQ and quotation text can be passed through the grounded extraction boundary:
@@ -214,7 +212,6 @@ src/industrial_rfq/
 ├── stage4_evaluation/   Stage 4: comparison, scoring, decision support, reports
 ├── api/                 web app, database, authentication
 └── platform/            features outside the four stages: plans, billing, lifecycle, assets, memory
-src/freellmpool/         legacy gateway code, being removed
 examples/industrial_rfq/ sample inputs and reports
 tests/
 docs/

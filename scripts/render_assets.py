@@ -117,7 +117,7 @@ def main() -> int:
         )
 
     records: dict[str, dict[str, str]] = {}
-    with tempfile.TemporaryDirectory(prefix="freellmpool-asset-fonts-") as temporary_root:
+    with tempfile.TemporaryDirectory(prefix="industrial-rfq-asset-fonts-") as temporary_root:
         environment = _isolated_font_environment(Path(temporary_root))
         for name in ASSETS:
             source = assets / f"{name}.svg"

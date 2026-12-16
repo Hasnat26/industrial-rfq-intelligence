@@ -32,7 +32,7 @@ Verify:
 
 - exactly one intended wheel is present;
 - exactly one intended sdist is present;
-- wheel contains the `freellmpool` runtime package required by the current compatibility namespace;
+- wheel contains only the `industrial_rfq` package;
 - sdist contains `pyproject.toml` and source files;
 - no obsolete gateway/provider/MCP release assets are packaged.
 

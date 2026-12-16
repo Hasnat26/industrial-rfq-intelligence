@@ -20,7 +20,7 @@ The product must not:
 
 The deterministic engineering layer is responsible for compliance status. The evidence layer records provenance and review requirements.
 
-The internal `freellmpool` namespace remains for implementation compatibility and should not be treated as the public product identity.
+The product is implemented in the `industrial_rfq` Python package.
 
 ## Validation
 

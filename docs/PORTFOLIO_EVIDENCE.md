@@ -112,15 +112,15 @@ The portfolio claims are tied to repository artifacts rather than marketing lang
 
 | Capability | Inspectable evidence |
 |---|---|
-| RFQ schema validation | src/freellmpool/industrial.py + tests |
+| RFQ schema validation | src/industrial_rfq/shared/industrial.py + tests |
 | Deterministic compliance | engineering comparison implementation + tests |
 | Unit/parameter normalization | engineering normalization tests |
 | Evidence/provenance | provenance models, validation, and fixtures |
 | Contradiction handling | conflict validation and regression tests |
 | Commercial-risk review | commercial normalization/review implementation |
 | PDF/TXT/Markdown ingestion | document ingestion implementation + security tests |
-| Reviewer boundary | src/freellmpool/reviewer_workflow.py + tests |
-| Report generation | src/freellmpool/industrial_report.py + sample report |
+| Reviewer boundary | src/industrial_rfq/shared/reviewer_workflow.py + tests |
+| Report generation | src/industrial_rfq/stage4_evaluation/industrial_report.py + sample report |
 | Package/CLI path | pyproject.toml + CLI smoke configuration |
 | Security/dependency controls | .github/workflows/security.yml, Dependabot, security tests |
 | Release discipline | docs/RELEASE_CHECKLIST.md |
@@ -145,7 +145,6 @@ The current prototype does not claim production readiness. Known limitations inc
 - the engineering parameter vocabulary is intentionally bounded;
 - commercial risk thresholds are review heuristics, not procurement selection rules;
 - real CI execution evidence remains pending under P3-M14;
-- the Python implementation namespace remains freellmpool for compatibility and is not the intended product identity.
 
 ## 10. Portfolio evidence rule
 Any future portfolio statement should be backed by one of:
