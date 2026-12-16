@@ -2,7 +2,7 @@
 # Production deployments must provide database URLs and secrets through the
 # deployment platform; no credentials are baked into the image.
 
-FROM python:3.14.7-slim-bookworm@sha256:bf5a06313080f516be80f78839d992270e7877dde4e2c345a41b84f862fbc28b
+FROM python:3.15.3-slim-bookworm@sha256:703fe652e2a2e47adbeaad9e7513221004a80f013c7c2e01a5ddccf2854c43cc
 
 WORKDIR /app
 RUN apt-get update \

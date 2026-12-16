@@ -4,7 +4,7 @@
 # It does not expose a network service and does not contain production
 # credentials or autonomous procurement/control capabilities.
 
-FROM python:3.14-slim@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
+FROM python:3.15-slim@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
 
 WORKDIR /app
 RUN apt-get update \
