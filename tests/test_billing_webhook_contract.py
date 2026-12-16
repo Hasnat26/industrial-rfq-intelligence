@@ -9,9 +9,9 @@ import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-from freellmpool.api.app import app
-from freellmpool.api.billing import _normalize_provider
-from freellmpool.api.db import (
+from industrial_rfq.api.app import app
+from industrial_rfq.api.billing import _normalize_provider
+from industrial_rfq.api.db import (
     Base,
     Organization,
     OrganizationSubscription,
@@ -183,7 +183,7 @@ def test_webhook_processing_failure_is_persisted() -> None:
     )
     assert response.status_code == 409
 
-    from freellmpool.api.db import BillingWebhookEvent
+    from industrial_rfq.api.db import BillingWebhookEvent
 
     with SessionLocal() as db:
         event = db.query(BillingWebhookEvent).filter_by(

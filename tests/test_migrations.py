@@ -96,7 +96,7 @@ def test_metadata_drop_all_resolves_the_package_revision_fk_cycle() -> None:
     from sqlalchemy import create_engine
     from sqlalchemy.exc import SAWarning
 
-    from freellmpool.api.db import Base
+    from industrial_rfq.api.db import Base
 
     engine = create_engine("sqlite://")
     Base.metadata.create_all(bind=engine)
@@ -144,7 +144,7 @@ def test_migration_adopts_existing_development_schema_without_data_loss(
 ) -> None:
     database = tmp_path / "legacy.db"
     legacy_setup = (
-        "from freellmpool.api.db import Base, Organization, SessionLocal, engine\n"
+        "from industrial_rfq.api.db import Base, Organization, SessionLocal, engine\n"
         "Base.metadata.create_all(bind=engine)\n"
         "db = SessionLocal()\n"
         "db.add(Organization(name='Legacy Dev Org'))\n"
@@ -172,7 +172,7 @@ def test_application_starts_against_migrated_database(tmp_path: Path) -> None:
     _alembic("upgrade", "head", db_path=database)
     smoke = (
         "from fastapi.testclient import TestClient\n"
-        "from freellmpool.api.app import app\n"
+        "from industrial_rfq.api.app import app\n"
         "with TestClient(app) as client:\n"
         "    assert client.get('/health').status_code == 200\n"
         "    registered = client.post('/auth/register', "
@@ -203,7 +203,7 @@ def test_postgresql_application_smoke() -> None:
 
     smoke = """
 from fastapi.testclient import TestClient
-from freellmpool.api.app import app
+from industrial_rfq.api.app import app
 
 with TestClient(app) as client:
     health = client.get("/health")
@@ -351,7 +351,7 @@ with TestClient(app) as client:
 
 
 def test_production_configuration_fails_closed(monkeypatch) -> None:
-    from freellmpool.api.app import _validate_production_configuration
+    from industrial_rfq.api.app import _validate_production_configuration
 
     monkeypatch.setenv("INDUSTRIAL_RFQ_ENV", "production")
     monkeypatch.setenv("INDUSTRIAL_RFQ_DATABASE_URL", "sqlite:///./unsafe.db")
@@ -375,7 +375,7 @@ def test_production_configuration_fails_closed(monkeypatch) -> None:
 
 
 def test_startup_does_not_auto_create_tables_for_non_sqlite(monkeypatch) -> None:
-    from freellmpool.api import db as db_module
+    from industrial_rfq.api import db as db_module
 
     monkeypatch.setattr(
         db_module, "DATABASE_URL", "postgresql://user:pass@localhost/production"

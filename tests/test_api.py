@@ -7,8 +7,8 @@ import os
 from fastapi.testclient import TestClient
 from pypdf import PdfWriter
 
-from freellmpool.api import app
-from freellmpool.api.db import Base, engine
+from industrial_rfq.api import app
+from industrial_rfq.api.db import Base, engine
 
 client = TestClient(app)
 
@@ -507,7 +507,7 @@ def test_ready_reports_database_readiness() -> None:
 def test_ready_returns_503_when_database_is_unavailable(monkeypatch) -> None:
     from sqlalchemy.exc import OperationalError
 
-    import freellmpool.api.db as db_module
+    import industrial_rfq.api.db as db_module
 
     class BrokenSession:
         def execute(self, *_args, **_kwargs):

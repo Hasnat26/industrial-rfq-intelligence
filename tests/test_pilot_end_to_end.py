@@ -4,8 +4,8 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
-from freellmpool.api import app
-from freellmpool.api.db import Base, engine
+from industrial_rfq.api import app
+from industrial_rfq.api.db import Base, engine
 
 client = TestClient(app)
 

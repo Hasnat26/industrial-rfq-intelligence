@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 import pytest
 
 from freellmpool.api import ratelimit
+from industrial_rfq.api import ratelimit as rfq_ratelimit
 from freellmpool.models import Model, Provider
 from freellmpool.quota import QuotaStore
 
@@ -15,6 +16,7 @@ from freellmpool.quota import QuotaStore
 def _reset_rate_limiter() -> object:
     """Auth rate-limit state must not leak between tests."""
     ratelimit.clear()
+    rfq_ratelimit.clear()
     yield
 
 
