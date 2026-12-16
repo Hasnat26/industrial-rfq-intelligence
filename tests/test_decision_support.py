@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from industrial_rfq.stage4_evaluation.decision_support import build_decision_support
 from industrial_rfq.shared.industrial import Requirement, VendorValue
+from industrial_rfq.stage4_evaluation.decision_support import build_decision_support
 
 
 def _requirements() -> tuple[Requirement, ...]:

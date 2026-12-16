@@ -10,7 +10,6 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from industrial_rfq.api.app import app
-from industrial_rfq.platform.billing import _normalize_provider
 from industrial_rfq.api.db import (
     Base,
     Organization,
@@ -18,6 +17,7 @@ from industrial_rfq.api.db import (
     SessionLocal,
     engine,
 )
+from industrial_rfq.platform.billing import _normalize_provider
 
 client = TestClient(app)
 

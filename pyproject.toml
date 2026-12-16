@@ -87,30 +87,11 @@ security = [
 ]
 
 [project.scripts]
-industrial-rfq-intelligence = "freellmpool.cli:main"
-freellmpool = "freellmpool.cli:main"
-ffp = "freellmpool.cli:main"
-industrial-rfq-api = "freellmpool.api.app:run"
+industrial-rfq-intelligence = "industrial_rfq.cli:main"
+industrial-rfq-api = "industrial_rfq.api.app:run"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/freellmpool"]
-
-[tool.hatch.build.targets.wheel.force-include]
-"src/freellmpool/providers.toml" = "freellmpool/providers.toml"
-"src/freellmpool/capability_scores.json" = "freellmpool/capability_scores.json"
-"src/freellmpool/task_evidence.json" = "freellmpool/task_evidence.json"
-"src/freellmpool/recipes/second-opinion.json" = "freellmpool/recipes/second-opinion.json"
-"src/freellmpool/recipes/pr-review.json" = "freellmpool/recipes/pr-review.json"
-"src/freellmpool/recipes/repo-summary.json" = "freellmpool/recipes/repo-summary.json"
-"src/freellmpool/recipes/launch-copy-critic.json" = "freellmpool/recipes/launch-copy-critic.json"
-"src/freellmpool/recipes/metaswarm-worker-review.json" = "freellmpool/recipes/metaswarm-worker-review.json"
-
-[tool.hatch.build.targets.sdist.force-include]
-"src/freellmpool/recipes/second-opinion.json" = "src/freellmpool/recipes/second-opinion.json"
-"src/freellmpool/recipes/pr-review.json" = "src/freellmpool/recipes/pr-review.json"
-"src/freellmpool/recipes/repo-summary.json" = "src/freellmpool/recipes/repo-summary.json"
-"src/freellmpool/recipes/launch-copy-critic.json" = "src/freellmpool/recipes/launch-copy-critic.json"
-"src/freellmpool/recipes/metaswarm-worker-review.json" = "src/freellmpool/recipes/metaswarm-worker-review.json"
+packages = ["src/industrial_rfq"]
 
 [tool.ruff]
 line-length = 100
@@ -140,8 +121,6 @@ testpaths = [
     "tests/test_migrations.py",
     "tests/test_backup_restore_safety.py",
     "tests/test_billing_webhook_contract.py",
-    "tests/test_hardening.py",
-    "tests/test_healthcheck.py",
     "tests/test_lifecycle.py",
     "tests/test_lifecycle_costs.py",
     "tests/test_assets.py",

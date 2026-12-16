@@ -107,11 +107,11 @@ jobs:
           python3 scripts/security_exceptions.py validate
           python3 scripts/security_exceptions.py ids trivy > .trivyignore.generated
       - name: Build image
-        run: docker build --tag freellmpool:security-${{ github.sha }} .
+        run: docker build --tag industrial-rfq:security-${{ github.sha }} .
       - name: Fail on high or critical image vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: freellmpool:security-${{ github.sha }}
+          image-ref: industrial-rfq:security-${{ github.sha }}
           format: table
           exit-code: "1"
           ignore-unfixed: false

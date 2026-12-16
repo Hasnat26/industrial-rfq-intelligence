@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from freellmpool import __version__
+from industrial_rfq import __version__
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -18,7 +18,7 @@ def test_installed_package_version_matches_pyproject() -> None:
 
 def test_api_and_release_docs_report_the_authoritative_version() -> None:
     """No current-facing artifact may contradict the package version."""
-    from freellmpool.api.app import app
+    from industrial_rfq.api.app import app
 
     assert app.version == __version__
 
@@ -47,9 +47,9 @@ def test_release_identity_is_industrial_rfq() -> None:
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
 
     assert 'name = "industrial-rfq-intelligence"' in pyproject
-    assert 'industrial-rfq-intelligence = "freellmpool.cli:main"' in pyproject
+    assert 'industrial-rfq-intelligence = "industrial_rfq.cli:main"' in pyproject
     assert "Industrial RFQ Intelligence" in checklist
-    assert "freellmpool" in checklist
+    assert "freellmpool" not in pyproject
     assert "OpenAI-compatible gateway" not in dockerfile
     assert "ghcr.io/0xzr/freellmpool" not in dockerfile
 
@@ -76,7 +76,7 @@ def test_saas_deployment_surface_is_explicit() -> None:
     compose = (ROOT / "docker-compose.saas.yml").read_text(encoding="utf-8")
     deployment = (ROOT / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
 
-    assert 'CMD ["uvicorn", "freellmpool.api.app:app"' in dockerfile
+    assert 'CMD ["uvicorn", "industrial_rfq.api.app:app"' in dockerfile
     assert 'HEALTHCHECK' in dockerfile
     assert 'industrial-rfq-api:' in compose
     assert 'Dockerfile.saas' in compose
@@ -102,7 +102,7 @@ def test_saas_compose_separates_local_smoke_from_production() -> None:
 def test_production_configuration_rejects_missing_billing_webhook_secret(
     monkeypatch,
 ) -> None:
-    from freellmpool.api.app import _validate_production_configuration
+    from industrial_rfq.api.app import _validate_production_configuration
 
     monkeypatch.setenv("INDUSTRIAL_RFQ_ENV", "production")
     monkeypatch.setenv(
@@ -129,7 +129,7 @@ def test_production_configuration_rejects_missing_billing_webhook_secret(
 def test_production_configuration_rejects_missing_internal_reconciliation_secret(
     monkeypatch,
 ) -> None:
-    from freellmpool.api.app import _validate_production_configuration
+    from industrial_rfq.api.app import _validate_production_configuration
 
     monkeypatch.setenv("INDUSTRIAL_RFQ_ENV", "production")
     monkeypatch.setenv(

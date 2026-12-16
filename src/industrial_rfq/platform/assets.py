@@ -8,7 +8,14 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from industrial_rfq.api.auth import get_current_user, is_member
-from industrial_rfq.api.db import AssetProduct, ProcurementPackage, Project, User, VendorOffer, get_db
+from industrial_rfq.api.db import (
+    AssetProduct,
+    ProcurementPackage,
+    Project,
+    User,
+    VendorOffer,
+    get_db,
+)
 from industrial_rfq.api.schemas import AssetProductCreate, AssetProductRead
 
 router = APIRouter(tags=["lifecycle"])

@@ -7,9 +7,9 @@ from datetime import UTC, datetime
 import pytest
 
 from freellmpool.api import ratelimit
-from industrial_rfq.api import ratelimit as rfq_ratelimit
 from freellmpool.models import Model, Provider
 from freellmpool.quota import QuotaStore
+from industrial_rfq.api import ratelimit as rfq_ratelimit
 
 
 @pytest.fixture(autouse=True)
