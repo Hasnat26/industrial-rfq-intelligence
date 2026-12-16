@@ -16,7 +16,9 @@ The repository currently defines these GitHub Actions workflows:
   the Trivy container vulnerability audit.
 - `.github/workflows/security.yml` — `High-severity Python source audit`
   (Bandit), `Python dependency audit`, `GitHub Actions audit` (zizmor), and
-  `Container vulnerability audit` (Trivy).
+  `Container vulnerability audit` (Trivy). The Trivy audit builds the CLI
+  image (Debian slim) and fails on HIGH or CRITICAL vulnerabilities that have a
+  released fix; vulnerabilities with no fix yet are reported but not blocking.
 - `.github/workflows/codeql.yml` — `Analyze Python` security-extended analysis.
 
 These workflows are configured to run on pull requests targeting `main` and

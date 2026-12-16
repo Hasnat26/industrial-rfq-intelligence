@@ -13,6 +13,9 @@ All notable changes to this project are documented here. The format is based on
 - The CLI (`industrial-rfq-intelligence`) and API (`industrial-rfq-api`) run
   from `industrial_rfq`; LLM extraction uses a small built-in client configured
   through `INDUSTRIAL_RFQ_LLM_*` environment variables.
+- The CLI container image is based on Debian slim instead of Alpine, because
+  PyMuPDF 2.x and onnxruntime publish no Alpine wheels. The Trivy container
+  audit now fails on HIGH or CRITICAL vulnerabilities that have a released fix.
 
 ### Removed
 - The legacy `freellmpool` LLM gateway inherited from the original fork: its
