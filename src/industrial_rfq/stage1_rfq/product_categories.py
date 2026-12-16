@@ -101,6 +101,21 @@ _PRODUCT_CATEGORIES: tuple[ProductCategory, ...] = (
             CategoryParameter("ingress_protection", "Ingress protection", False),
         ),
     ),
+    ProductCategory(
+        key="DCS",
+        name="DCS / Automation System",
+        description="Distributed control system and plant automation procurement.",
+        parameters=(
+            CategoryParameter("io_count", "I/O count", True),
+            CategoryParameter("controller_redundancy", "Controller redundancy", True),
+            CategoryParameter("operator_stations", "Operator / engineering stations", True),
+            CategoryParameter("network_redundancy", "Control network redundancy", False),
+            CategoryParameter("historian", "Historian / data storage", False),
+            CategoryParameter("third_party_interfaces", "Third-party interfaces", False),
+            CategoryParameter("cybersecurity", "Cybersecurity requirements", False),
+            CategoryParameter("migration_scope", "Migration / existing system scope", False),
+        ),
+    ),
 )
 
 CATEGORY_INDEX = {item.key: item for item in _PRODUCT_CATEGORIES}

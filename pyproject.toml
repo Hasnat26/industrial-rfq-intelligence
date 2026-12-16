@@ -127,6 +127,7 @@ testpaths = [
     "tests/test_procurement_memory.py",
     "tests/test_lifecycle_intelligence.py",
     "tests/test_pilot_end_to_end.py",
+    "tests/test_stage2_clarification.py",
 ]
 addopts = "-q"
 pythonpath = [".", "src"]

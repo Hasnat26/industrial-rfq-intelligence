@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+- Stage 2 vendor clarifications: `clarify` reads a customer RFQ and lists the
+  information still needed (missing, unclear, optional AI suggestions), each
+  tied to its RFQ line; `clarify-approve` marks reviewed items approved and
+  drafts the buyer email from approved items only.
+- `DCS` (DCS / automation system) product category.
+
 ### Changed
 - Product code now lives in one `industrial_rfq` package, organised by the four
   workflow stages (`stage1_rfq`, `stage2_clarification`, `stage3_offer`,

@@ -34,7 +34,7 @@ The tool is organised as four stages. Each stage can be started on its own: a us
 | Stage | Who uses it | Input | Output | Status |
 |---|---|---|---|---|
 | 1. RFQ | Plant owner | A plant need, e.g. a 300 TPD cement mill line, or requirement lines | A reviewed, locked RFQ | Partial |
-| 2. Clarifications | Vendor | The customer's RFQ | The list of information still needed before an offer can be made | Planned |
+| 2. Clarifications | Vendor | The customer's RFQ | The list of information still needed before an offer can be made | First version (CLI) |
 | 3. Offers | Vendor | Full requirements, or a locked technical offer | A technical offer, or a commercial offer built on the locked technical offer | Planned |
 | 4. Comparison | Plant owner | Technical and commercial offers from several vendors | A weighted comparison statement with an L1 / L2 / L3 ranking | Working (ranking labels planned) |
 
@@ -49,11 +49,18 @@ The tool is organised as four stages. Each stage can be started on its own: a us
 
 ### Stage 2: vendor clarifications
 
-- **Input:** a customer RFQ, as a document or structured requirements.
-- **Output:** a list of the technical and commercial information the vendor still needs from the customer, each item tied to the RFQ text it comes from.
-- **Approval:** the vendor engineer reviews the list before it is sent.
-- **Status:** planned. The existing RFQ reading and normalisation (`shared/`) will be reused.
+- **Input:** a customer RFQ as TXT, Markdown, PDF, Word or another document that `shared/` can read, plus an optional product category (`MOTOR`, `VFD`, `PLC`, `INSTRUMENTATION`, `VALVE`, `SWITCHGEAR`, `DCS`).
+- **Output:** a numbered clarification list (`C01`, `C02`, ...) in Markdown and JSON. Each item says what is asked, why it matters, whether it blocks pricing, and the RFQ line it comes from. Items are `MISSING` (not found), `UNCLEAR` (found with open wording such as "TBD" or "as per site"), or `AI_SUGGESTION` (optional LLM pass, kept only when it quotes a real RFQ line, always unverified). Topics the RFQ already covers are listed with their evidence line.
+- **Checks:** the category's parameters plus a project checklist: scope limits, standards, delivery terms, schedule, FAT/SAT, documentation, site conditions, warranty, payment terms and liquidated damages.
+- **Approval:** every item starts as a draft. The vendor engineer approves items by ID; only approved items go into the buyer email draft. Nothing is sent.
 - **Code:** `src/industrial_rfq/stage2_clarification/`.
+
+~~~bash
+industrial-rfq-intelligence clarify customer-rfq.pdf --category DCS --out-dir clarification
+industrial-rfq-intelligence clarify-approve clarification/clarifications.json --approve C01,C02,C05
+~~~
+
+Add `--llm` to `clarify` for AI ambiguity suggestions (needs the `INDUSTRIAL_RFQ_LLM_*` settings).
 
 ### Stage 3: technical and commercial offers
 
@@ -207,7 +214,7 @@ This separation is central to the project's reliability model: generative output
 src/industrial_rfq/
 ├── shared/              data model, evidence, document reading, review workflow
 ├── stage1_rfq/          Stage 1: requirement templates for the owner RFQ
-├── stage2_clarification/  Stage 2 (planned)
+├── stage2_clarification/  Stage 2: vendor clarification list
 ├── stage3_offer/        Stage 3 (planned)
 ├── stage4_evaluation/   Stage 4: comparison, scoring, decision support, reports
 ├── api/                 web app, database, authentication
