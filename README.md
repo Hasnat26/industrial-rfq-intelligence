@@ -64,11 +64,18 @@ Add `--llm` to `clarify` for AI ambiguity suggestions (needs the `INDUSTRIAL_RFQ
 
 ### Stage 3: technical and commercial offers
 
-- **Input:** full customer requirements for a technical offer, or a locked technical offer for a commercial offer.
-- **Output:** a line-by-line technical offer with deviations stated, or a commercial offer (price basis, currency, lead time, warranty, payment terms) built on the locked technical offer.
-- **Approval:** the vendor locks the technical offer before the commercial offer is prepared; a person approves both before release.
-- **Status:** planned.
+- **Input:** customer requirements (JSON, CSV or YAML: `tag,parameter,required`), the vendor's own datasheet (CSV or YAML: `parameter,value` plus optional `tag,evidence,compliance,remark`), and optionally the Stage 2 `clarifications.json`.
+- **Output:** a line-by-line technical offer where each requirement is COMPLIES, DEVIATION, NOT_OFFERED or NEEDS_INPUT; then a commercial offer (price list, currency, delivery terms, lead time, warranty, payment, validity, exclusions, deviations) and a `stage4_offer.json` that Stage 4 reads directly.
+- **Approval:** COMPLIES is set only from a datasheet value. `offer-lock` refuses while any line needs input and stores a SHA-256 fingerprint of the scope; `offer-commercial` refuses an unlocked offer or one whose scope changed after the lock. The commercial offer stays a draft until the vendor releases it.
+- **Status:** available (CLI).
 - **Code:** `src/industrial_rfq/stage3_offer/`.
+
+~~~bash
+industrial-rfq-intelligence offer-draft requirements.csv --datasheet datasheet.csv --vendor "Vendor A" --clarifications clarification/clarifications.json
+industrial-rfq-intelligence offer-lock offer/technical_offer.json --by "Engineer name"
+industrial-rfq-intelligence offer-commercial offer/technical_offer.json --prices prices.csv --currency USD --incoterms "CIF Chattogram" --lead-time "16 weeks" --warranty "18 months" --payment "30% advance, 70% against documents" --validity "90 days"
+industrial-rfq-intelligence offer-combine vendorA/stage4_offer.json vendorB/stage4_offer.json --output stage4_input.json
+~~~
 
 ### Stage 4: comparison statement and ranking
 
@@ -215,7 +222,7 @@ src/industrial_rfq/
 ├── shared/              data model, evidence, document reading, review workflow
 ├── stage1_rfq/          Stage 1: requirement templates for the owner RFQ
 ├── stage2_clarification/  Stage 2: vendor clarification list
-├── stage3_offer/        Stage 3 (planned)
+├── stage3_offer/        Stage 3: technical offer, lock, commercial offer
 ├── stage4_evaluation/   Stage 4: comparison, scoring, decision support, reports
 ├── api/                 web app, database, authentication
 └── platform/            features outside the four stages: plans, billing, lifecycle, assets, memory
