@@ -171,6 +171,108 @@ def cmd_clarify_approve(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_offer_draft(args: argparse.Namespace) -> int:
+    """Stage 3: draft the vendor's point-by-point technical offer."""
+    from .stage3_offer.offer import (
+        COMPLIES,
+        DEVIATION,
+        NEEDS_INPUT,
+        NOT_OFFERED,
+        build_technical_offer,
+        load_approved_clarifications,
+        load_datasheet,
+        load_requirements,
+        write_technical_outputs,
+    )
+
+    try:
+        requirements = load_requirements(args.requirements)
+        datasheet = load_datasheet(args.datasheet)
+        clarifications = (
+            load_approved_clarifications(args.clarifications) if args.clarifications else []
+        )
+        offer = build_technical_offer(args.vendor, requirements, datasheet, clarifications)
+    except (ValueError, OSError, TypeError, json.JSONDecodeError) as exc:
+        print(f"{PROG} offer-draft: {exc}", file=sys.stderr)
+        return 2
+    written = write_technical_outputs(offer, args.out_dir)
+    counts = {s: sum(line.status == s for line in offer.lines)
+              for s in (COMPLIES, DEVIATION, NOT_OFFERED, NEEDS_INPUT)}
+    print(", ".join(f"{status} {count}" for status, count in counts.items()) + " (draft)")
+    for path in written:
+        print(f"wrote {path}")
+    print("Review the draft, then lock it with: offer-lock <technical_offer.json> --by NAME")
+    return 0
+
+
+def cmd_offer_lock(args: argparse.Namespace) -> int:
+    """Stage 3: the vendor engineer's technical lock."""
+    from .stage3_offer.offer import (
+        lock_technical_offer,
+        technical_from_dict,
+        write_technical_outputs,
+    )
+
+    source = Path(args.technical_json)
+    try:
+        offer = technical_from_dict(json.loads(source.read_text(encoding="utf-8")))
+        locked = lock_technical_offer(offer, args.by)
+    except (ValueError, OSError, TypeError, json.JSONDecodeError) as exc:
+        print(f"{PROG} offer-lock: {exc}", file=sys.stderr)
+        return 2
+    for path in write_technical_outputs(locked, source.parent):
+        print(f"wrote {path}")
+    print(f"technical offer locked by {locked.locked_by}, scope {locked.scope_hash[:12]}")
+    return 0
+
+
+def cmd_offer_commercial(args: argparse.Namespace) -> int:
+    """Stage 3: price the locked technical offer."""
+    from .stage3_offer.offer import (
+        CommercialTerms,
+        build_commercial_offer,
+        load_price_items,
+        technical_from_dict,
+        write_commercial_outputs,
+    )
+
+    source = Path(args.technical_json)
+    try:
+        technical = technical_from_dict(json.loads(source.read_text(encoding="utf-8")))
+        terms = CommercialTerms(
+            currency=args.currency.strip().upper(),
+            incoterms=args.incoterms,
+            lead_time=args.lead_time,
+            warranty=args.warranty,
+            payment_terms=args.payment,
+            validity=args.validity,
+        )
+        commercial = build_commercial_offer(technical, load_price_items(args.prices), terms)
+    except (ValueError, OSError, TypeError, json.JSONDecodeError) as exc:
+        print(f"{PROG} offer-commercial: {exc}", file=sys.stderr)
+        return 2
+    for path in write_commercial_outputs(technical, commercial, args.out_dir or source.parent):
+        print(f"wrote {path}")
+    print(f"total {commercial.terms.currency} {commercial.total:,.2f} (draft until you approve it)")
+    return 0
+
+
+def cmd_offer_combine(args: argparse.Namespace) -> int:
+    """Stage 3 -> 4: merge several vendors' stage4_offer.json into one Stage 4 input."""
+    from .stage3_offer.offer import combine_stage4_offers
+
+    try:
+        payloads = [json.loads(Path(p).read_text(encoding="utf-8")) for p in args.offers]
+        combined = combine_stage4_offers(payloads)
+    except (ValueError, OSError, TypeError, AttributeError, json.JSONDecodeError) as exc:
+        print(f"{PROG} offer-combine: {exc}", file=sys.stderr)
+        return 2
+    Path(args.output).write_text(json.dumps(combined, indent=2, ensure_ascii=False) + "\n",
+                                 encoding="utf-8")
+    print(f"wrote {args.output}; run: industrial-rfq --input {args.output}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog=PROG,
@@ -233,6 +335,44 @@ def build_parser() -> argparse.ArgumentParser:
     p_approve.add_argument("--approve", required=True, help="item ids, e.g. C01,C03, or all")
     p_approve.add_argument("--out-dir", help="output folder (default: next to the JSON)")
     p_approve.set_defaults(func=cmd_clarify_approve)
+
+    p_draft = sub.add_parser(
+        "offer-draft", help="stage 3: draft the vendor technical offer from a datasheet"
+    )
+    p_draft.add_argument("requirements", help="requirements (JSON, CSV or YAML: tag,parameter,required)")
+    p_draft.add_argument("--datasheet", required=True,
+                         help="vendor datasheet CSV/YAML: parameter,value[,tag,evidence,compliance,remark]")
+    p_draft.add_argument("--vendor", required=True, help="vendor name")
+    p_draft.add_argument("--clarifications", help="Stage 2 clarifications.json (approved items)")
+    p_draft.add_argument("--out-dir", default="offer", help="output folder")
+    p_draft.set_defaults(func=cmd_offer_draft)
+
+    p_lock = sub.add_parser("offer-lock", help="stage 3: lock the reviewed technical offer")
+    p_lock.add_argument("technical_json", help="technical_offer.json written by offer-draft")
+    p_lock.add_argument("--by", required=True, help="name of the engineer locking the offer")
+    p_lock.set_defaults(func=cmd_offer_lock)
+
+    p_comm = sub.add_parser(
+        "offer-commercial", help="stage 3: build the commercial offer on the locked technical offer"
+    )
+    p_comm.add_argument("technical_json", help="locked technical_offer.json")
+    p_comm.add_argument("--prices", required=True,
+                        help="price list CSV/YAML: item,unit_price[,quantity,description]")
+    p_comm.add_argument("--currency", required=True)
+    p_comm.add_argument("--incoterms", required=True, help='e.g. "CIF Chattogram"')
+    p_comm.add_argument("--lead-time", required=True, help='e.g. "16 weeks"')
+    p_comm.add_argument("--warranty", required=True, help='e.g. "18 months"')
+    p_comm.add_argument("--payment", required=True, help="payment terms")
+    p_comm.add_argument("--validity", required=True, help='e.g. "90 days"')
+    p_comm.add_argument("--out-dir", help="output folder (default: next to the JSON)")
+    p_comm.set_defaults(func=cmd_offer_commercial)
+
+    p_comb = sub.add_parser(
+        "offer-combine", help="merge several vendors' stage4_offer.json into one Stage 4 input"
+    )
+    p_comb.add_argument("offers", nargs="+", help="stage4_offer.json files")
+    p_comb.add_argument("--output", default="stage4_input.json")
+    p_comb.set_defaults(func=cmd_offer_combine)
     return parser
 
 

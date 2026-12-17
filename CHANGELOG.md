@@ -15,6 +15,11 @@ All notable changes to this project are documented here. The format is based on
 - Stage 4 ranking: each vendor in the integrated evaluation now has a weighted
   rank (1, 2, 3, ...) and a price order label (L1, L2, L3, ...), shown in the
   API, the engineering report and the web app.
+- Stage 3 vendor offers: `offer-draft` matches the customer requirements
+  against the vendor datasheet (CSV or YAML) line by line; `offer-lock` locks
+  the reviewed technical scope with a SHA-256 fingerprint; `offer-commercial`
+  prices only a locked, unchanged scope and writes a Stage 4 input file;
+  `offer-combine` merges several vendors' offers for the comparison statement.
 
 ### Changed
 - Product code now lives in one `industrial_rfq` package, organised by the four
