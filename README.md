@@ -186,6 +186,34 @@ Commercial information and prototype integrated scores are presented for review;
 
 ## Technical architecture
 
+### System and evidence flow
+
+```mermaid
+flowchart TD
+    Docs["RFQs · specifications · vendor offers"] --> Normalize["Document normalization / OCR"]
+    Normalize --> Extract["Optional grounded LLM extraction"]
+    Normalize --> Structured["Structured engineering inputs"]
+    Extract --> Structured
+    Structured --> Rules["Deterministic validation and normalization"]
+    Rules --> Compare["Compliance and weighted comparison"]
+    Structured --> Evidence["Evidence register · source and page"]
+    Compare --> Report["Engineering report"]
+    Evidence --> Report
+    Report --> Review["Engineer review and decision"]
+
+    classDef input fill:#0e7490,stroke:#67e8f9,color:#ffffff
+    classDef engine fill:#166534,stroke:#86efac,color:#ffffff
+    classDef evidence fill:#6b21a8,stroke:#d8b4fe,color:#ffffff
+    classDef human fill:#92400e,stroke:#fcd34d,color:#ffffff
+    class Docs,Normalize input
+    class Extract,Structured,Rules,Compare engine
+    class Evidence,Report evidence
+    class Review human
+```
+
+The diagram shows the comparison and evidence pipeline. Stage 1 is partial, Stage 2 has a CLI implementation, Stage 3 is planned, and Stage 4 provides decision support. The tool never selects a vendor or approves a purchase.
+
+
 The implementation separates three responsibilities:
 
 **AI / LLM layer**
