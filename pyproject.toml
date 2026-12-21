@@ -130,6 +130,7 @@ testpaths = [
     "tests/test_stage2_clarification.py",
     "tests/test_integrated_evaluation.py",
     "tests/test_weighted_ranking.py",
+    "tests/test_stage3_offer.py",
 ]
 addopts = "-q"
 pythonpath = [".", "src"]
